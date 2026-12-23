@@ -706,6 +706,8 @@ These are illustrative enterprise use cases, not claims about deployed systems a
 
 *Reserved for chapter development.*
 
+**Planned coverage:** Failure modes for Runtime, Gateway, shared dependencies and Region outages; recovery objectives, retries, failover, restoration and testing.
+
 ## 18. Agent Quality and Lifecycle Management
 
 *Reserved for chapter development.*
@@ -731,6 +733,8 @@ These are illustrative enterprise use cases, not claims about deployed systems a
 
 *Reserved for chapter development.*
 
+**Planned coverage:** Sequence the platform increments, first reference deployment, security validation, pilot, production readiness and onboarding expansion; identify dependencies and acceptance gates.
+
 ## 22. Architecture Decision Records
 
 *Reserved for chapter development.*
@@ -742,6 +746,8 @@ These are illustrative enterprise use cases, not claims about deployed systems a
 ## Appendix A. Terminology and abbreviations
 
 *Reserved for development.*
+
+**Planned coverage:** Consistent AWS and enterprise architecture terminology, acronyms and definitions.
 
 ## Appendix B. AWS capability compatibility matrix
 
@@ -764,15 +770,23 @@ Record current AWS documentation, configuration evidence and dated positive and 
 
 *Reserved for development.*
 
+**Planned coverage:** Validated illustrative policies, trust relationships, least-privilege examples, authorisation tests and policy lifecycle examples.
+
 ## Appendix D. Complete manifest examples
 
 *Reserved for development.*
+
+**Planned coverage:** Illustrative application, agent and access requests, schema validation and generated provisioning outcomes.
 
 ## Appendix E. Requirements traceability matrix
 
 *Reserved for development.*
 
+**Planned coverage:** Map requirements to architectural decisions, components, verification and acceptance evidence.
+
 ## Appendix F. Official technical references
 
 *Reserved for development.*
+
+**Planned coverage:** Consolidated AWS and other authoritative documentation with version and applicability notes.
 

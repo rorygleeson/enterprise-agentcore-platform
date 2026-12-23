@@ -1,59 +1,44 @@
 # Enterprise AgentCore Platform
 
-Enterprise reference architecture for building, deploying and governing agentic AI solutions with Amazon Bedrock AgentCore on AWS.
+An enterprise reference architecture for building and governing AI agents on AWS using Amazon Bedrock AgentCore. A central platform team provides shared infrastructure, security and automation while independent DevOps teams develop and operate their own applications and agents.
 
-**Current architecture baseline: v0.9 — work in progress.**
+**Current baseline:** v0.9 · Architecture under development
 
-## Start here
+## Architecture
 
-[Read the Solution Architecture Document (SAD)](architecture/SAD.md) — the complete design, architectural decisions, chapter structure and all 13 diagrams.
+[Read the Solution Architecture Document (SAD)](architecture/SAD.md) — our main design document, including all 13 diagrams.
 
-The platform supports multiple independent application and agent development teams through shared governance, automated provisioning, reusable agent capabilities, controlled deployment and operational standards. This is an independently developed reference design, not a description of any particular organisation's internal systems.
+![High-level enterprise architecture](architecture/diagrams/2-2-integrated.svg)
 
-## High-level architecture
+## Documentation status
 
-![Integrated enterprise architecture](architecture/diagrams/2-2-integrated.svg)
+| Chapters | Subject | Status |
+|---|---|---|
+| 1–2 | [Executive summary and high-level architecture](architecture/SAD.md#1-executive-summary) | Drafted |
+| 3 | [Scope, requirements and architecture principles](architecture/SAD.md#3-scope-requirements-and-architecture-principles) | Next |
+| 4 | [Operating model and ownership](architecture/SAD.md#4-operating-model-and-ownership) | Planned |
+| 5–9 | [Platform foundation](architecture/SAD.md#5-aws-account-and-deployment-architecture) | Planned |
+| 10–12 | [Identity, security and governance](architecture/SAD.md#10-enterprise-identity-and-authentication) | Planned |
+| 13–15 | [Developer portal, manifests and CI/CD](architecture/SAD.md#13-enterprise-developer-portal) | Planned |
+| 16–19 | [Operational architecture](architecture/SAD.md#16-observability-and-monitoring) | Planned |
+| 20–22 | [Reference patterns, roadmap and decisions](architecture/SAD.md#20-enterprise-reference-architecture-patterns) | Planned |
+| A–F | [Appendices](architecture/SAD.md#appendices) | Initial compatibility checklist; others planned |
 
-The control plane provisions approved resources and permissions; the execution plane handles application requests without involving the developer portal in every invocation.
+## Reference implementation
 
-## Design principles
+These folders are placeholders. No platform code or infrastructure has been implemented yet.
 
-- Central platform governance with independent DevOps team delivery.
-- Portal-generated application and agent manifests, reviewed through GitHub pull requests.
-- One AgentCore Runtime per independently deployable agent by default; shared Runtimes for tightly coupled components.
-- Reusable agents, shared Gateways where security and operational boundaries permit.
-- Explicit application-to-agent and agent-to-tool authorisation.
-- Team-owned software release pipelines with platform-controlled deployment safeguards.
-- Registry-first discovery and inventory, with GitHub as the source of approved configuration.
-- Mandatory security, observability, evaluation and cost governance.
-
-## Architecture documentation
-
-| Chapters | Subject |
+| Area | Purpose |
 |---|---|
-| 1–2 | [Executive summary and high-level solution architecture](architecture/SAD.md#1-executive-summary) |
-| 3–4 | [Requirements, architecture principles and team ownership](architecture/SAD.md#3-scope-requirements-and-architecture-principles) |
-| 5–9 | [AWS account strategy, AgentCore architecture, reuse and networking](architecture/SAD.md#5-aws-account-and-deployment-architecture) |
-| 10–12 | [Identity, authorisation and security](architecture/SAD.md#10-enterprise-identity-and-authentication) |
-| 13–15 | [Developer portal, manifests and CI/CD](architecture/SAD.md#13-enterprise-developer-portal) |
-| 16–19 | [Observability, resilience, quality and FinOps](architecture/SAD.md#16-observability-and-monitoring) |
-| 20–22 | [Reference patterns, roadmap and architectural decisions](architecture/SAD.md#20-enterprise-reference-architecture-patterns) |
+| [Portal](portal/) | Developer onboarding and access requests |
+| [Manifests](manifests/) | Declarative application and agent configuration |
+| [Infrastructure](infrastructure/) | Platform infrastructure as code |
+| [Security](security/) | IAM, Cedar and guardrail configuration |
+| [Registry](registry/) | Agent discovery, publication and inventory |
+| [Delivery](delivery/) | CI/CD and controlled releases |
+| [Observability](observability/) | Tracing, metrics, evaluations and cost attribution |
+| [Examples](examples/) | End-to-end reference use cases |
 
-Chapters 1–2 are developed; the remaining chapters are reserved for detailed design. [Appendices](architecture/SAD.md#appendices) include the initial compatibility checklist.
+This is an independent reference design, not a description of any particular organisation's internal systems.
 
-## Repository layout
-
-```text
-README.md
-architecture/
-├── SAD.md
-└── diagrams/       # 13 editable SVG diagrams
-```
-
-As the platform design progresses, this repository can also hold example manifests, IAM and Cedar policies, infrastructure as code, portal components and deployment workflows. No implementation or production deployment is claimed.
-
-## References
-
-- [Amazon Bedrock AgentCore documentation](https://docs.aws.amazon.com/bedrock-agentcore/latest/devguide/)
-- [AWS Agent Registry](https://docs.aws.amazon.com/bedrock-agentcore/latest/devguide/registry.html)
-- Additional service-specific links are included in the SAD.
+[Official AWS AgentCore documentation](https://docs.aws.amazon.com/bedrock-agentcore/latest/devguide/)
