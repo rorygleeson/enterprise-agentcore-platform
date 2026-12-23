@@ -82,7 +82,7 @@ Start with Chapters 1 and 2 for the business context and overall architecture. T
 
 ### 1.1 Purpose of the platform
 
-Consider an organisation with ten delivery teams. Several teams want to add AI to their existing applications. Network Operations wants to investigate faults, Customer Service wants to explain outages, and Finance wants to generate reports. Each team could build its own AI hosting and security arrangements, but doing so would repeatedly solve the same problems: how to run the AI software, control access to enterprise systems, release changes safely and understand usage.
+Consider a large enterprise with many independent delivery teams. Several teams want to add AI to their existing applications. Network Operations wants to investigate faults, Customer Service wants to explain outages, and Finance wants to generate reports. Each team could build its own AI hosting and security arrangements, but doing so would repeatedly solve the same problems: how to run the AI software, control access to enterprise systems, release changes safely and understand usage.
 
 An enterprise AI platform solves the common problems once and provides a consistent way for teams to use the resulting capabilities. It does not require every team to use the same application or surrender ownership of its software.
 
