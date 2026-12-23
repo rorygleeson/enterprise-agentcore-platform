@@ -8,9 +8,9 @@ Public enterprise reference design. It explains how a central platform team supp
 
 | Document control | Value |
 |---|---|
-| Version | 0.9.2 |
+| Version | 0.9.3 |
 | Date | 24 December 2026 |
-| Status | Architecture under development — Chapters 1–2 reviewed for clarity and initial provisioning; proposed baseline awaiting approval |
+| Status | Architecture under development — Chapters 1–2 reviewed and overview expanded; proposed baseline awaiting approval |
 | Structure | Agreed baseline: 22 chapters and six appendices |
 | Architecture owner | Enterprise Architecture (proposed) |
 | Service owner | AI Platform team (proposed) |
@@ -96,6 +96,32 @@ The platform is an internal enterprise product rather than a single AI applicati
 
 The architecture establishes the shared platform capabilities, ownership boundaries and approved delivery mechanisms necessary to operate this model securely at enterprise scale. It does not prescribe a common frontend, application hosting technology or agent implementation framework for every delivery team.
 
+#### The platform at a glance
+
+Imagine that the Network Operations team wants to add an AI diagnostic assistant to an existing web application. Today the team would need to design where the agent runs, how it connects to network systems, how applications are authorised and how changes are deployed. With this platform the team selects an approved pattern through a common developer portal and receives a governed agent capability that it can own and evolve. The central platform team does not build the team's application or decide what its agent should say.
+
+The following is the complete high-level lifecycle. It is deliberately presented before the detailed architecture: it describes the intended user experience, not a requirement to understand every AWS API.
+
+| Stage | What the delivery team does | What the platform provides |
+|---|---|---|
+| 1. Discover | Sign into the developer portal using Microsoft Entra ID and search for an existing agent, skill or integration. | AWS Agent Registry as the discovery catalogue; ownership and approved capability metadata. |
+| 2. Choose | Register a new agent or request access to an existing capability. For a new agent, select the approved model, system prompt, tools, skills, deployment pattern and applicable settings. | Supported dropdown choices and pre-approved configuration templates, with security-sensitive choices restricted. |
+| 3. Request and approve | Review the generated YAML configuration file and submit it for approval in GitHub. | A central configuration repository, validation and pull-request workflow. |
+| 4. Provision | Supply any prerequisites, such as the application's actual calling identity, and track progress. | A central CI/CD pipeline (automated delivery workflow) provisions approved AWS infrastructure and resource permissions after the pull request is approved and merged. Pending prerequisites are visible. |
+| 5. Develop and release | Use the agent's own GitHub repository to maintain prompts, skills, tests and, where needed, Python or other code. Use the application's own repository and CI/CD to release its frontend and backend. | Repository creation or approved linking, starter templates, protected deployment workflows, verified Runtime endpoints and controlled releases. |
+| 6. Invoke | The application authenticates its user and calls one or more approved agents using its approved workload identity or token. | AgentCore Runtime, model and tool integrations, and the configured security boundaries; a single reusable agent may serve several authorised applications. |
+| 7. Operate and evolve | Monitor behaviour, investigate failures, improve the agent and request material access or configuration changes. | Common telemetry, evaluations, audit, cost attribution, access review and revocation; a managed-agent-to-custom-code migration path. |
+
+**Not every team must write an agent.** An agent commonly needs a loop that sends the request and instructions to a model, executes selected tools, supplies results back to the model and repeats until the response is ready or a limit is reached. AWS AgentCore harness provides that loop as a managed capability backed by AgentCore Runtime. The proposed first choice for suitable agents is therefore a configuration-based harness; a platform-maintained Strands starter and a custom-code Runtime are alternatives. Each independently managed agent gets its own team-controlled GitHub repository or approved repository binding, even when no customer Python is needed. It starts with versioned configuration, prompts, skills and tests. If custom orchestration becomes necessary, the team can export supported harness configuration to editable Strands Python and use the same repository in a controlled migration. AWS still owns the original managed loop. Feature and security compatibility must be proven before enabling the managed pattern in production.
+
+**Two distinct GitHub responsibilities.** The platform's central repository records approved infrastructure, security and access configuration. The agent team's repository records its own software or managed-harness configuration and behaviour. Application teams retain their existing application repositories. A prompt improvement should not require a new infrastructure request, while adding a sensitive tool or broadening an IAM permission must follow the appropriate central approval. The team can initiate a release without acquiring unrestricted privileges to change AWS resources.
+
+**How the platform scales.** One central portal and provisioning mechanism can support many delivery teams and environments, irrespective of account placement. Agents may run in shared AI workload accounts, separate business-unit accounts or a hybrid. Each independently released agent normally has a dedicated Runtime; tightly coupled software agents can share one Runtime only within a common owner, security and release boundary. Gateways can be reused by compatible agents, rather than deploying one Gateway for every Runtime. These are proposed defaults and trade-offs, not fixed resource counts.
+
+**What makes this enterprise-grade.** Entra groups and app roles govern human entitlements; IAM roles or approved JWT authentication govern application-to-agent invocation; agent execution identities, Cedar policies where applicable and downstream services govern tools and records. Individual access changes follow identity governance or reviewed, time-limited exceptions rather than requiring an agent rebuild. Model safety controls, evaluation, monitoring and cost attribution are mandatory standards. Application and agent teams remain accountable for their software; the platform team owns the shared provisioning and security configuration; identity, security and data owners govern their respective controls. The controls must be tested, not merely provisioned.
+
+Chapter 2 explains the architecture and workflows in detail. Chapters 3–22 then develop requirements, ownership, AWS topology, integrations, identity, security, delivery and operational design.
+
 ### 1.2 Business drivers
 
 The business case is not simply to introduce another AWS service. It is to remove repeated platform engineering while keeping business-specific development with the teams that understand it. For example, both Finance and Network Operations may need a reporting capability, but their data permissions and application workflows differ. The shared platform can provide the reporting service and standard access mechanism while the business teams remain responsible for their respective applications.
@@ -129,6 +155,10 @@ AWS Agent Registry is a core component of the proposed platform. It provides a s
 Application teams register their applications and request access to approved agents through the developer portal. Agent teams register new agent capabilities and declare their infrastructure, identity, integration and operational requirements. The portal generates declarative desired-state configuration (for example a YAML structured text file) for review in GitHub. Following approval, the central platform provisioning pipeline validates the configuration and creates or updates the required AWS resources and application-to-agent permissions. The portal does not directly create or modify production AWS resources.
 
 Application delivery teams retain ownership of their application infrastructure, source code, workload identities and application CI/CD. Agent delivery teams own agent behaviour, prompts, skills, testing and operational support, and release their software through approved deployment mechanisms. The central AI Platform team owns the provisioning automation, shared services, platform-managed security configuration and mandatory delivery controls. Independent software delivery is preserved without allowing delivery teams to bypass the enterprise security baseline.
+
+#### How teams start simply and retain ownership
+
+The portal offers three deployment patterns: a configuration-based AWS managed AgentCore harness (proposed default for suitable and validated use cases), a platform-maintained standard Strands template and custom agent code. In every case the delivery team has its own version-controlled agent repository, with a platform-approved release pathway. The developer can begin with a system prompt, model, selected approved tools and skills, then evolve those instructions or migrate to custom code without losing ownership of the agent. The platform does not give the model access to every available tool merely because it appears in the Registry or is exposed by an MCP server. See [Section 2.4.1](#241-configuration-based-and-custom-agent-deployment-patterns).
 
 #### Where agents run and how they are reused
 
@@ -417,8 +447,8 @@ The portal searches AWS Agent Registry for reusable capabilities before generati
 | Application or agent name | Customer Service Assistant | Reporting Agent |
 | Authentication | Existing approved IAM caller role or supported JWT configuration | Approved Runtime inbound authentication |
 | Capability | Select Reporting Agent from Registry | Select Runtime template, model and approved tools |
-| Delivery | Existing application repository and CI/CD | Agent repository and approved artifact packaging |
-| Outputs | Approved endpoint reference and access status after verification | Runtime ARN, endpoint, release configuration and ownership metadata after provisioning |
+| Delivery | Existing application repository and CI/CD | Create or link team-owned GitHub repository; managed configuration or approved software packaging |
+| Outputs | Approved endpoint reference and access status after verification | Repository link, Runtime/harness reference, endpoint, release configuration and ownership metadata as provisioning progresses |
 
 The actual form, dropdown values and validation rules belong in Chapters 13 and 14. If a workload calling identity does not yet exist, the request may be registered as pending; invocation access must not be shown as active until that identity and its required permissions are verified.
 
@@ -468,7 +498,7 @@ network-diagnostic-agent/
 
 For a managed harness, the initial repository need not contain Python code; the platform maps approved configuration to the native harness fields. For a standard Strands template, the repository includes the reusable implementation or consumes a versioned platform-maintained dependency. Changes to prompts, skills and approved behaviour follow the team's protected release pathway; changes to tools, IAM, models or security-sensitive limits must go through the relevant central approval workflow. No credentials are stored in Git.
 
-**Graduating to custom software.** Teams may add their own Python code and request a move to the custom Runtime pattern when the configuration-based agent no longer meets requirements. A managed harness does not provide editable AWS-owned orchestration source code. This is a controlled migration, not an assumed in-place conversion: retain the stable logical agent identifier and owned repository, assess whether a new Runtime or invocation endpoint is needed, validate new permissions and memory/session compatibility, test consumers and update Registry records and approved application configuration. Release and cut over only after verification; plan rollback. Chapter 7 specifies selection and migration criteria, Chapters 13–15 specify repository bootstrap and approval/release workflows.
+**Graduating to custom software.** Teams may add their own Python code and request a move to the custom Runtime pattern when the configuration-based agent no longer meets requirements. A managed harness does not provide editable AWS-owned orchestration source code. However, AWS documents an export capability (`agentcore export harness`) that generates editable Strands Python code using the CodeZip build pattern. The platform should offer this as an approved migration workflow, generating a branch or pull request in the agent team's existing repository for review. Export is a starting point, not feature parity: Gateway, Browser and Code Interpreter integrations and some memory and skill configurations require manual work; review `EXPORT_NOTES.md` and verify equivalence. Exported code must pass the same security, evaluation and deployment checks as any other custom agent; the export command must not bypass platform deployment controls. See [AWS — Export harness to code](https://docs.aws.amazon.com/bedrock-agentcore/latest/devguide/harness-export.html). This is a controlled migration, not an assumed in-place conversion: retain the stable logical agent identifier and owned repository, assess whether a new Runtime or invocation endpoint is needed, validate new permissions and memory/session compatibility, test consumers and update Registry records and approved application configuration. Release and cut over only after verification; plan rollback. Chapter 7 specifies selection and migration criteria, Chapters 13–15 specify repository bootstrap and approval/release workflows.
 
 #### 2.4.2 Initial provisioning and controlled agent software delivery
 
@@ -594,6 +624,9 @@ These are illustrative enterprise use cases, not claims about deployed systems a
 
 **Technical references for this chapter**
 
+- [AWS — Managed harness and Runtime comparison](https://docs.aws.amazon.com/bedrock-agentcore/latest/devguide/harness-vs-runtime.html)
+- [AWS — Export harness to code](https://docs.aws.amazon.com/bedrock-agentcore/latest/devguide/harness-export.html)
+- [AWS — Harness security and access controls](https://docs.aws.amazon.com/bedrock-agentcore/latest/devguide/harness-security.html)
 - [AWS — CreateAgentRuntime API](https://docs.aws.amazon.com/bedrock-agentcore-control/latest/APIReference/API_CreateAgentRuntime.html)
 - [AWS — Runtime versioning and endpoints](https://docs.aws.amazon.com/bedrock-agentcore/latest/devguide/agent-runtime-versioning.html)
 - [AWS — AWS Agent Registry](https://docs.aws.amazon.com/bedrock-agentcore/latest/devguide/registry.html)
@@ -655,7 +688,7 @@ These are illustrative enterprise use cases, not claims about deployed systems a
 
 *Reserved for chapter development.*
 
-**Planned coverage:** Dedicated/shared Runtime selection, independent delivery, agent-to-agent calls and implications. Define managed harness, standard template and custom Runtime selection and controlled migration; distinguish repository ownership from Runtime ownership.
+**Planned coverage:** Dedicated/shared Runtime selection, independent delivery, agent-to-agent calls and implications. Define managed harness, standard template and custom Runtime selection, native harness-to-Strands export compatibility and controlled migration; distinguish repository ownership from Runtime ownership.
 
 ## 8. Enterprise Integration and Reusability
 
@@ -707,7 +740,7 @@ These are illustrative enterprise use cases, not claims about deployed systems a
 
 *Reserved for chapter development.*
 
-**Planned coverage:** Publish and reconcile Registry records, revoke access, prevent stale metadata, protect deployment credentials, promote endpoints and manage IaC drift. Define repository bootstrap, template versioning, harness configuration releases, code-based artifact releases and migration approvals.
+**Planned coverage:** Publish and reconcile Registry records, revoke access, prevent stale metadata, protect deployment credentials, promote endpoints and manage IaC drift. Define repository bootstrap, template versioning, harness configuration releases, code-based artifact releases, harness export/review in the agent-owned repository and migration approvals.
 
 # Part V — Operational architecture
 
@@ -850,3 +883,4 @@ Record current AWS documentation, configuration evidence and dated positive and 
 | 0.9 | Strengthened Registry, authentication compatibility, agent release controls, ownership, Cedar lifecycle and guardrail enforcement. |
 | 0.9.1 | Editorial review: linked navigation, context-first explanations, first Runtime creation and onboarding prerequisites. No new architecture decision is approved. |
 | 0.9.2 | Added proposed configuration-driven agent patterns, team-owned repository bootstrap and controlled migration to custom agent code. |
+| 0.9.3 | Expanded the executive summary and README with a complete platform lifecycle and ownership overview; clarified default managed-agent pattern, team repository handover and native harness export to editable Strands Python, including migration limitations. |

@@ -2,11 +2,32 @@
 
 An enterprise reference architecture for building and governing AI agents on AWS using Amazon Bedrock AgentCore. A central platform team provides shared infrastructure, security and automation while independent DevOps teams develop and operate their own applications and agents.
 
-**Current baseline:** v0.9.2 · Architecture under development
+**Current baseline:** v0.9.3 · Architecture under development
+
+## Platform in a nutshell
+
+The aim is to support, for example, ten independent DevOps teams with one centrally governed way to discover, request, deploy, secure and operate AI agents. The platform is not a common business application: teams keep their own frontends, backends, workload identities, repositories and software delivery pipelines.
+
+**How it works:**
+
+1. **Discover or create.** A developer signs into the platform portal with Microsoft Entra ID, searches AWS Agent Registry and either requests access to an existing agent or registers a new one.
+2. **Configure.** For a new agent, select the deployment pattern, approved model, system prompt, tools/MCP integrations, skills and other applicable settings. Start with the AWS managed AgentCore harness for suitable use cases (subject to validation); use a standard Strands Python template or custom code when needed.
+3. **Approve and provision.** The portal generates a YAML manifest and opens a GitHub pull request in the central configuration repository. Approval and merge trigger the platform team's provisioning pipeline, which creates or changes the approved AWS resources and access permissions.
+4. **Give the team its own repository.** Each independently managed agent receives a team-owned GitHub repository (or approved existing repository) from day one, even when the managed harness needs no Python code. The team can change prompts, skills and tests, release updates through approved CI/CD, and later export supported harness configuration to editable Strands Python and migrate to a custom Runtime.
+5. **Connect the application.** Its team uses its own pipeline to deploy the frontend/backend and configure the approved calling identity. The platform configures the agent-side permissions. An application can consume several agents; several authorised applications can share one agent.
+6. **Run and govern.** AgentCore Runtime hosts agents; models reason, approved tools access business services, and shared AgentCore Gateways expose compatible tools through MCP. IAM or supported JWT authentication, Cedar tool policies, downstream data authorisation, guardrails, telemetry, evaluations and cost attribution provide separate layers of control.
+
+The central control plane is shared regardless of whether agents run in centralised, federated or hybrid AWS accounts. Prefer a dedicated Runtime for an independently deployed agent and share Gateways only across compatible security and operational boundaries.
+
+| Central AI Platform team owns | Application / agent DevOps teams own |
+|---|---|
+| Portal, central manifests, IaC, provisioning pipeline, approved templates, Registry governance, Runtime configuration, shared Gateways, resource-side access policies and operational standards | Application UI/backend, workload IAM roles and caller permissions, agent repositories, prompts, skills, custom code, tests and release initiation |
+
+Enterprise identity, security and data owners retain responsibility for their respective identity lifecycle, standards, approvals and business data entitlements. Agent releases use controlled workflows; a team-owned repository is not unrestricted AWS deployment access.
 
 ## Architecture
 
-[Read the Solution Architecture Document (SAD)](architecture/SAD.md) — our main design document, including all 13 diagrams.
+[Read the Solution Architecture Document (SAD)](architecture/SAD.md) — the full design, including all 13 architecture diagrams. Start with Chapters 1 and 2; later chapters will develop the detailed implementation requirements.
 
 ![High-level enterprise architecture](architecture/diagrams/2-2-integrated.svg)
 
