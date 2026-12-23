@@ -4,4 +4,6 @@
 
 Chapter 15 will define approved manifest provisioning, team-owned software delivery, controlled Runtime deployment, artifact verification, production promotion and rollback. Active workflows will be added only after the design and credentials model are reviewed.
 
+Plan distinct configuration-driven harness and code-based release paths, agent repository bootstrap, restricted deployment privileges and controlled migration.
+
 [Chapter 15](../architecture/SAD.md#15-cicd-and-automated-provisioning)
