@@ -2,7 +2,7 @@
 
 An enterprise reference architecture for building and governing AI agents on AWS using Amazon Bedrock AgentCore. A central platform team provides shared infrastructure, security and automation while independent DevOps teams develop and operate their own applications and agents.
 
-**Current baseline:** v0.9 · Architecture under development
+**Current baseline:** v0.9.1 · Architecture under development
 
 ## Architecture
 
@@ -14,7 +14,7 @@ An enterprise reference architecture for building and governing AI agents on AWS
 
 | Chapters | Subject | Status |
 |---|---|---|
-| 1–2 | [Executive summary and high-level architecture](architecture/SAD.md#1-executive-summary) | Drafted |
+| 1–2 | [Executive summary and high-level architecture](architecture/SAD.md#1-executive-summary) | Drafted and reviewed |
 | 3 | [Scope, requirements and architecture principles](architecture/SAD.md#3-scope-requirements-and-architecture-principles) | Next |
 | 4 | [Operating model and ownership](architecture/SAD.md#4-operating-model-and-ownership) | Planned |
 | 5–9 | [Platform foundation](architecture/SAD.md#5-aws-account-and-deployment-architecture) | Planned |
