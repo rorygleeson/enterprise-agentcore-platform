@@ -8,7 +8,7 @@ Public enterprise reference design. It explains how a central platform team supp
 
 | Document control | Value |
 |---|---|
-| Version | 0.9.3 |
+| Version | 0.9.4 |
 | Date | 24 December 2026 |
 | Status | Architecture under development — Chapters 1–2 reviewed and overview expanded; proposed baseline awaiting approval |
 | Structure | Agreed baseline: 22 chapters and six appendices |
@@ -92,7 +92,9 @@ An enterprise AI platform solves the common problems once and provides a consist
 
 The Enterprise Agentic AI Platform provides a governed, reusable foundation for the development, deployment and operation of AI applications and agents using Amazon Bedrock AgentCore. It enables multiple independent delivery teams to introduce AI capabilities into existing applications or build new AI-enabled products without independently designing the hosting, integration, security and operational controls required for every agent.
 
-The platform is an internal enterprise product rather than a single AI application or a collection of manually administered AWS resources. Its consumers are application and agent development teams; its service owner is the central AI Platform team. It supports applications that consume several agents and agents that are reused by several authorised applications, including consumers from different business domains.
+The platform is an internal enterprise product rather than a single AI application or a collection of manually administered AWS resources. Its consumers are application, automation and agent development teams; its service owner is the central AI Platform team. It supports consumers that invoke several agents and agents that are reused by several authorised consumers, including consumers from different business domains.
+
+**An application is optional.** An independently deployed agent is a callable service. A team may provision and publish an agent without first building or registering a business application. Once approved access is configured, the agent may be invoked by a script on a developer's workstation, a scheduled job, an existing application, another agent or an external workload, provided the caller has the approved authentication, permissions and network connectivity. The portal supplies the invocation contract and access configuration, not a mandatory frontend or backend. A published agent can have no consumers initially; registering or approving a caller is a separate operation. A logical consumer record or approved developer entitlement is required for access governance and attribution, but a separately deployed application is not.
 
 The architecture establishes the shared platform capabilities, ownership boundaries and approved delivery mechanisms necessary to operate this model securely at enterprise scale. It does not prescribe a common frontend, application hosting technology or agent implementation framework for every delivery team.
 
@@ -109,7 +111,7 @@ The following is the complete high-level lifecycle. It is deliberately presented
 | 3. Request and approve | Review the generated YAML configuration file and submit it for approval in GitHub. | A central configuration repository, validation and pull-request workflow. |
 | 4. Provision | Supply any prerequisites, such as the application's actual calling identity, and track progress. | A central CI/CD pipeline (automated delivery workflow) provisions approved AWS infrastructure and resource permissions after the pull request is approved and merged. Pending prerequisites are visible. |
 | 5. Develop and release | Use the agent's own GitHub repository to maintain prompts, skills, tests and, where needed, Python or other code. Use the application's own repository and CI/CD to release its frontend and backend. | Repository creation or approved linking, starter templates, protected deployment workflows, verified Runtime endpoints and controlled releases. |
-| 6. Invoke | The application authenticates its user and calls one or more approved agents using its approved workload identity or token. | AgentCore Runtime, model and tool integrations, and the configured security boundaries; a single reusable agent may serve several authorised applications. |
+| 6. Invoke | An approved script, job, application or other agent calls one or more approved agents with its authorised identity or token; no frontend is required. | Published invocation details, AgentCore Runtime or harness, model/tool integrations and configured security boundaries; a single reusable agent may serve several authorised consumers. |
 | 7. Operate and evolve | Monitor behaviour, investigate failures, improve the agent and request material access or configuration changes. | Common telemetry, evaluations, audit, cost attribution, access review and revocation; a managed-agent-to-custom-code migration path. |
 
 **Not every team must write an agent.** An agent commonly needs a loop that sends the request and instructions to a model, executes selected tools, supplies results back to the model and repeats until the response is ready or a limit is reached. AWS AgentCore harness provides that loop as a managed capability backed by AgentCore Runtime. The proposed first choice for suitable agents is therefore a configuration-based harness; a platform-maintained Strands starter and a custom-code Runtime are alternatives. Each independently managed agent gets its own team-controlled GitHub repository or approved repository binding, even when no customer Python is needed. It starts with versioned configuration, prompts, skills and tests. If custom orchestration becomes necessary, the team can export supported harness configuration to editable Strands Python and use the same repository in a controlled migration. AWS still owns the original managed loop. Feature and security compatibility must be proven before enabling the managed pattern in production.
@@ -251,7 +253,7 @@ Identity is shown as a common dependency because people need to authenticate bot
 
 Microsoft Entra ID is the working enterprise identity-provider assumption. Developer, approver and auditor roles are assigned through governed groups and application roles. Business application users have separate entitlements. Group assignment does not, by itself, grant permission to invoke an agent or access an enterprise tool.
 
-The platform supports independent DevOps teams through a centrally maintained provisioning mechanism rather than a centrally operated application delivery service. The existing application hosting technology remains outside the platform contract. The platform registers the approved calling identity, not the application's compute architecture.
+The platform supports independent DevOps teams through a centrally maintained provisioning mechanism rather than a centrally operated application delivery service. A consuming application is optional; where one exists, its hosting technology remains outside the platform contract. The platform registers or recognises the approved calling identity and its accountable owner, not the consumer's compute architecture. The application boxes in the diagrams represent a typical consumer, not required infrastructure.
 
 ### 2.2 Control plane and execution plane
 
@@ -450,7 +452,7 @@ The portal searches AWS Agent Registry for reusable capabilities before generati
 | Delivery | Existing application repository and CI/CD | Create or link team-owned GitHub repository; managed configuration or approved software packaging |
 | Outputs | Approved endpoint reference and access status after verification | Repository link, Runtime/harness reference, endpoint, release configuration and ownership metadata as provisioning progresses |
 
-The actual form, dropdown values and validation rules belong in Chapters 13 and 14. If a workload calling identity does not yet exist, the request may be registered as pending; invocation access must not be shown as active until that identity and its required permissions are verified.
+An agent registration is independent of a consumer registration. The portal must allow a team to create an agent without specifying an application and must support a separate access request for a script, automation job, service, another agent or application. Where an approved developer role or group is used for non-production testing, the access process need not treat every individual script as a separately deployed application. The actual form, dropdown values and validation rules belong in Chapters 13 and 14. If a workload calling identity does not yet exist, the request may be registered as pending; invocation access must not be shown as active until that identity and its required permissions are verified.
 
 The platform supports three coordinated but distinct workflows: platform infrastructure and access provisioning, agent software delivery, and application software delivery. Figure 2-10 shows their relationship. A change to a frontend does not inherently require a platform infrastructure change; a request for an additional tool does require review of the relevant platform permissions.
 
@@ -536,6 +538,21 @@ The application team owns its workload IAM role, trust policy and identity-based
 A second access example concerns a person joining Network Operations. The new employee may need membership in an approved Entra group, but that is not a new application or agent. The identity-management process handles the membership request, approval and subsequent removal; the platform policies consume the resulting trusted entitlement where supported. This avoids changing infrastructure for routine staff changes.
 
 Individual user access follows a separate identity-governance lifecycle. Routine group or app-role assignments should not require Runtime redeployment. Exceptional access changes require explicit approval, expiry and revocation controls. Chapters 10 and 11 define these mechanisms, including group membership and token/session expiry; revocation is not assumed to invalidate every issued token immediately.
+
+**Agent handover and direct invocation.** On successful provisioning, the portal presents an integration guide and machine-readable configuration for the agent owner and approved consumers. Publishing these non-secret details does not grant access. The consumer grant is separately recorded and verified. In particular, a non-production developer may use an approved federated AWS session or authorised JWT identity from a workstation; a production scheduled job or external service uses its approved workload identity. Private endpoints require the appropriate private network path. Do not issue permanent access keys or disclose secret credentials as part of handover.
+
+| Handover information | Purpose |
+|---|---|
+| Logical agent ID, owner and environment | Identify the capability and support contact. |
+| Region, Runtime or harness ARN and named endpoint | Locate and invoke the approved deployed version, using the relevant API. |
+| Invocation API and authentication configuration | IAM/SigV4 with approved caller permissions, or supported JWT issuer, audience/client requirements and HTTPS invocation. |
+| Input/output contract and session behaviour | Explain request schema, response/streaming format and applicable session identifiers, limits and errors. |
+| Network requirements | Identify whether the consumer requires an approved private connectivity path or can use the service's public endpoint. |
+| Example call and access status | Supply an SDK or HTTPS example appropriate to the pattern; distinguish provisioned from verified consumer access. |
+
+For example, a code-based Reporting agent can be invoked from a Python script with the AWS SDK and an appropriately authorised temporary IAM session. The request identifies the Runtime ARN and endpoint qualifier and supplies the agent's documented payload. For a JWT-authenticated Runtime, use the supported HTTPS bearer-token invocation path instead. Managed harnesses use their applicable harness API, request format and permissions. See [AWS SDK InvokeAgentRuntime](https://docs.aws.amazon.com/boto3/latest/reference/services/bedrock-agentcore/client/invoke_agent_runtime.html) and [harness security and access controls](https://docs.aws.amazon.com/bedrock-agentcore/latest/devguide/harness-security.html).
+
+The consumer may not have a user interface, but the policy must still identify who or what is allowed to invoke the service. Use accountable consumer registrations and least privilege, with governed developer access where appropriate; validate network reachability, allowed and denied requests, and trace/cost attribution before marking access verified. There is no additional business application, portal proxy or API Gateway required solely because the caller is a script.
 
 #### 2.4.4 Access policy lifecycle
 
@@ -728,13 +745,13 @@ These are illustrative enterprise use cases, not claims about deployed systems a
 
 *Reserved for chapter development.*
 
-**Planned coverage:** Registry-backed portal, approved consumer lists, application dependencies and access status. Include deployment-pattern selection and automated creation or linking of a team-owned GitHub repository.
+**Planned coverage:** Registry-backed portal, approved consumer lists, application dependencies and access status. Include deployment-pattern selection and automated creation or linking of a team-owned GitHub repository, standalone agent provisioning, optional consumer registration and invocation handover details.
 
 ## 14. Declarative Configuration and Manifest Design
 
 *Reserved for chapter development.*
 
-**Planned coverage:** Registry metadata, stable identifiers and manifest-derived dependency references. Define configuration-based agent settings, prompt and skill references, execution limits and authoritative central versus team configuration.
+**Planned coverage:** Registry metadata, stable identifiers and manifest-derived dependency references. Define configuration-based agent settings, prompt and skill references, execution limits and authoritative central versus team configuration; model approved consumer identities independently of application hosting or existence.
 
 ## 15. CI/CD and Automated Provisioning
 
@@ -884,3 +901,4 @@ Record current AWS documentation, configuration evidence and dated positive and 
 | 0.9.1 | Editorial review: linked navigation, context-first explanations, first Runtime creation and onboarding prerequisites. No new architecture decision is approved. |
 | 0.9.2 | Added proposed configuration-driven agent patterns, team-owned repository bootstrap and controlled migration to custom agent code. |
 | 0.9.3 | Expanded the executive summary and README with a complete platform lifecycle and ownership overview; clarified default managed-agent pattern, team repository handover and native harness export to editable Strands Python, including migration limitations. |
+| 0.9.4 | Clarified that agents are independently provisioned callable services, application deployment is optional, and authorised scripts, jobs, agents and external workloads can consume them through a documented invocation contract. |
