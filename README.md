@@ -31,34 +31,68 @@ Enterprise identity, security and data owners retain responsibility for their re
 
 ![High-level enterprise architecture](architecture/diagrams/2-2-integrated.svg)
 
-## Documentation status
+## Authentication and authorisation
 
-| Chapters | Subject | Status |
+**Authentication** establishes who or what is making a request. **Authorisation** determines what that identity is allowed to do. They apply at several different points, not just when an agent is first invoked.
+
+For example, an application may have permission to invoke a Network Diagnostic Agent, but that does not automatically permit the agent to use every tool or read every network record.
+
+### Security boundaries at runtime
+
+The diagram shows a typical live request using AgentCore Gateway as an MCP server. The developer portal and provisioning pipeline configure the security controls beforehand; they are not in the live request path.
+
+```mermaid
+flowchart TD
+    U["Human user (if applicable)"]
+    C["Approved consumer<br/>Application, script, job or another agent"]
+    R["AgentCore Runtime / harness<br/>Agent invocation permissions"]
+    M["AI model<br/>Model access and guardrails"]
+    G["AgentCore Gateway (MCP endpoint)<br/>Gateway access and Cedar tool policies"]
+    T["Target: MCP server, Lambda or API<br/>Target authentication and permissions"]
+    D["Enterprise service / data<br/>Business and record-level authorisation"]
+
+    U -->|"Entra ID sign-in and application access"| C
+    C -->|"IAM / SigV4 or OAuth / JWT"| R
+    R -->|"Approved model credentials"| M
+    R -->|"IAM / SigV4 or OAuth / JWT"| G
+    G -->|"Target-specific credentials"| T
+    T -->|"Service or delegated user identity"| D
+```
+
+A script or scheduled job may start at the consumer box without a human user or an application frontend. The agent can also use an approved direct tool integration without a Gateway, provided equivalent security controls are enforced.
+
+### Main authentication and authorisation methods
+
+| Where | Authentication | Authorisation |
 |---|---|---|
-| 1–2 | [Executive summary and high-level architecture](architecture/SAD.md#1-executive-summary) | Drafted and reviewed |
-| 3 | [Scope, requirements and architecture principles](architecture/SAD.md#3-scope-requirements-and-architecture-principles) | Next |
-| 4 | [Operating model and ownership](architecture/SAD.md#4-operating-model-and-ownership) | Planned |
-| 5–9 | [Platform foundation](architecture/SAD.md#5-aws-account-and-deployment-architecture) | Planned |
-| 10–12 | [Identity, security and governance](architecture/SAD.md#10-enterprise-identity-and-authentication) | Planned |
-| 13–15 | [Developer portal, manifests and CI/CD](architecture/SAD.md#13-enterprise-developer-portal) | Planned |
-| 16–19 | [Operational architecture](architecture/SAD.md#16-observability-and-monitoring) | Planned |
-| 20–22 | [Reference patterns, roadmap and decisions](architecture/SAD.md#20-enterprise-reference-architecture-patterns) | Planned |
-| A–F | [Appendices](architecture/SAD.md#appendices) | Initial compatibility checklist; others planned |
+| **Developer portal / business application** | Microsoft Entra ID for human sign-in | Approved groups, application roles and business entitlements |
+| **Consumer → AgentCore Runtime** | AWS IAM credentials (SigV4) **or** OAuth JWT bearer token | Caller IAM permissions and applicable Runtime/endpoint resource policies, or JWT issuer, audience, client and claim restrictions as configured |
+| **Agent → AgentCore Gateway (MCP)** | IAM/SigV4 **or** OAuth/JWT | Gateway access permissions; Cedar policies can additionally permit or deny specific tool calls and supported conditions |
+| **Gateway → target tool or external MCP server** | Gateway IAM role, OAuth client credentials or delegated OAuth, API key or other supported target-specific mechanisms | Target's own permissions, including service roles, scopes and application rules |
+| **Tool → enterprise API or data** | Service identity or trusted delegated user identity, according to the destination | Business API and data-level rules, e.g. department, customer record or permitted operation |
+| **Agent → model** | Approved AWS execution role for Bedrock, or approved provider credentials | Approved model permissions and enforced model guardrails where required |
 
-## Reference implementation
+The production baseline is IAM or JWT authentication for inbound Runtime and MCP Gateway access. Each Runtime and Gateway has its own selected inbound configuration; do not assume they can accept both modes simultaneously. The choice for Runtime ingress does not dictate the choice for Gateway ingress or its outbound target credentials. Managed harness invocation has its own API and permissions, which must also be validated.
 
-These folders are placeholders. No platform code or infrastructure has been implemented yet.
+**MCP is a protocol, not an identity provider.** It standardises how agents discover and call tools. AgentCore Gateway can expose an MCP endpoint with AWS-native authentication and Cedar tool-level authorisation. A separately hosted MCP server can also enforce its own authentication and tool permissions; HTTP MCP commonly uses OAuth. MCP itself does not guarantee authentication or authorisation. The platform requires approved protection for enterprise tools regardless of how they are exposed.
 
-| Area | Purpose |
-|---|---|
-| [Portal](portal/) | Developer onboarding and access requests |
-| [Manifests](manifests/) | Declarative application and agent configuration |
-| [Infrastructure](infrastructure/) | Platform infrastructure as code |
-| [Security](security/) | IAM, Cedar and guardrail configuration |
-| [Registry](registry/) | Agent discovery, publication and inventory |
-| [Delivery](delivery/) | CI/CD and controlled releases |
-| [Observability](observability/) | Tracing, metrics, evaluations and cost attribution |
-| [Examples](examples/) | End-to-end reference use cases |
+**Identity does not automatically travel through the chain.** If an application invokes an agent with its IAM role, the agent knows the workload identity, not necessarily the individual employee. Where a downstream decision depends on that employee, the design must explicitly propagate a verified user identity or obtain a scoped delegated token. A username in a prompt or JSON body is not proof of identity.
+
+### Example: network diagnostics
+
+1. An authorised employee signs into the Network Operations application using Entra ID.
+2. The application uses its approved IAM role to invoke the Diagnostic Agent.
+3. The agent calls the MCP Gateway using its separate approved identity.
+4. Cedar permits a network-status lookup but denies an unauthorised network-change operation, where the policy engine is configured to enforce those rules.
+5. The target API checks its own credentials and determines which records the effective caller may access. If individual user permissions are needed, trusted user identity must reach that enforcement point.
+
+The same agent can be invoked by an approved automation job without the employee sign-in step. IAM access to the agent is not permission to call every tool, and tool permission is not permission to access every business record. Guardrails and evaluations supplement these controls; they do not replace them.
+
+## Design status and further detail
+
+Chapters 1 and 2 cover the executive summary and high-level architecture. Chapter 3 (requirements and architecture principles) is next. The remaining chapters and appendices are planned; implementation folders are placeholders, not deployed infrastructure.
+
+The full architecture document linked above contains the detailed design, chapter index, architecture decisions and supporting references. The README is the starting point for understanding the platform.
 
 This is an independent reference design, not a description of any particular organisation's internal systems.
 
