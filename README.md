@@ -6,7 +6,7 @@ An enterprise reference architecture for building and governing AI agents on AWS
 
 ## Platform in a nutshell
 
-The aim is to support many independent DevOps teams across a large enterprise with one centrally governed way to discover, request, deploy, secure and operate AI agents. The platform provides agents as independently consumable services, not business application hosting. A separate application, frontend, backend or application repository is optional. Consumers may be existing applications, scripts, scheduled jobs, other agents or external workloads. Teams retain their own software and identities; the platform governs access to the agent, regardless of the consumer's hosting technology.
+The aim is to support many independent DevOps teams across a large enterprise with one centrally governed way to discover, request, deploy, secure and operate AI agents. The platform provides the infrastructure, security and automation required to deploy and operate AI agents. DevOps teams can invoke these agents directly or integrate them into their own applications, regardless of where those applications are hosted, provided they have approved access and network connectivity. A separate application, frontend, backend or application repository is optional. Consumers may be existing applications, scripts, scheduled jobs, other agents or external workloads. Teams retain their own software and identities; the platform governs access to the agent, regardless of the consumer's hosting technology.
 
 **How it works:**
 
