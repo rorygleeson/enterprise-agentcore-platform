@@ -10,7 +10,7 @@ Public enterprise reference design. It explains how a central platform team supp
 
 | Document control | Value |
 |---|---|
-| Version | 0.9.9 |
+| Version | 0.9.10 |
 | Date | 27 December 2026 |
 | Status | Architecture under development — high-level overview and ADRs developed; most detailed design sections are placeholders |
 | Structure | Eight chapters and six appendices; README is primary reading material |
@@ -23,7 +23,7 @@ Public enterprise reference design. It explains how a central platform team supp
 
 This document is intended for architects with an understanding of enterprise applications, security and software delivery, and familiar AWS and DevOps concepts, but does not assume prior knowledge of Amazon Bedrock AgentCore. Chapters introduce the business problem and the purpose of each component before describing the proposed design. Later chapters provide implementation detail, using the same terms and examples throughout.
 
-Start with the [main platform README](../README.md) for a complete high-level introduction. Use this SAD for detailed supporting design. Chapter 1 contains the developed overview; its detailed requirements are still planned. Chapters 2–7 are principally placeholders for further design, and Chapter 8 holds the 19 current ADRs and their rationale. Appendix B contains an initial compatibility checklist; other appendices are planned. The chapter headings are sections of one document, not separate deliverables.
+Start with the [main platform README](../README.md) for a complete high-level introduction. Use this SAD for detailed supporting design. Chapter 1 contains the developed overview; its detailed requirements are still planned. Chapters 2–7 are principally placeholders for further design, and Chapter 8 holds the 20 current ADRs and their rationale. Appendix B contains an initial compatibility checklist; other appendices are planned. The chapter headings are sections of one document, not separate deliverables.
 
 ## Table of contents
 
@@ -36,7 +36,7 @@ Start with the [main platform README](../README.md) for a complete high-level in
 | [5. Developer Experience and Provisioning](#5-developer-experience-and-provisioning) | Portal, manifests, CI/CD | Planned |
 | [6. Operations and Cost Management](#6-operations-and-cost-management) | Telemetry, resilience, quality and FinOps | Planned |
 | [7. Reference Patterns and Implementation Roadmap](#7-reference-patterns-and-implementation-roadmap) | Reference solutions and delivery plan | Planned |
-| [8. Architecture Decision Records](#8-architecture-decision-records) | 19 decision records and rationale | Decision records drafted |
+| [8. Architecture Decision Records](#8-architecture-decision-records) | 20 decision records and rationale | Decision records drafted |
 
 ### Appendix index
 
@@ -717,6 +717,8 @@ AWS documents separate PrivateLink endpoint services for AgentCore data plane (`
 
 **Planned coverage:** Entra groups/app roles, trusted delegated identity, IAM versus JWT and IAM for Agents preview.
 
+**Required design direction — end-user attribution:** see [ADR-20](#adr-20--mandatory-end-user-attribution-and-chargeback-context-proposed). Human-initiated requests require originating user identity even when service calls use IAM. Separate caller-asserted audit attribution from verified end-user authorisation; define validation, correlation and approved workload-only exceptions.
+
 ### 4.2 Authorisation Architecture
 
 *Reserved for chapter development.*
@@ -791,7 +793,9 @@ AWS documents separate PrivateLink endpoint services for AgentCore data plane (`
 
 ## 8. Architecture Decision Records
 
-This chapter records the 19 architecture decisions developed so far. An ADR explains the problem, the selected direction, why alternatives were not chosen, the consequences and what must be verified. ADR-01 to ADR-14 are working design baselines; ADR-15 to ADR-19 remain explicitly proposed and require further validation. Neither status implies enterprise or production approval. Update decisions when the detailed chapters or implementation evidence change the rationale.
+This chapter records the 20 architecture decisions developed so far. An ADR explains the problem, the selected direction, why alternatives were not chosen, the consequences and what must be verified. ADR-01 to ADR-14 are working design baselines; ADR-15 to ADR-20 remain explicitly proposed and require further validation. Neither status implies enterprise or production approval. Update decisions when the detailed chapters or implementation evidence change the rationale.
+
+Read each ADR as: **problem → practical example → scope and interpretation → decision → rationale → consequences → validation.** Examples use the same fictional Network Operations, Service Desk and Finance teams. They illustrate the design rather than prescribe actual account layouts, policies or naming. The first 19 decisions and their approval status are unchanged; ADR-20 adds a proposed mandatory attribution requirement.
 
 ### Architecture decision summary (baseline index)
 
@@ -819,6 +823,8 @@ The following index summarises the current design baseline. Select a decision to
 | [ADR-18 (proposed)](#adr-18--configuration-first-agents-with-team-owned-repositories-proposed) | Evaluate AWS managed harness for configuration-based agents; offer platform standard code and custom agent alternatives when required. Provide each independently owned agent with a team-owned GitHub repository or approved repository binding and a controlled migration path. |
 | [ADR-19 (proposed)](#adr-19--share-gateways-within-compatible-boundaries-proposed) | Share tool-facing AgentCore Gateways within compatible authentication, security, networking and operational boundaries. Start with the minimum necessary Gateways; justify additional instances by requirements rather than team or agent count. |
 
+| [ADR-20 (proposed)](#adr-20--mandatory-end-user-attribution-and-chargeback-context-proposed) | Require human-initiated requests to retain originating user identity and approved cost attribution even with IAM-only service calls; use stronger verified identity where individual authorisation is required. |
+
 Physical account placement, authentication compatibility, Gateway topology, network configurations and operational targets remain subject to detailed design and validation.
 
 ### ADR-01 — Central governance, independent delivery
@@ -826,6 +832,10 @@ Physical account placement, authentication compatibility, Gateway topology, netw
 **Status:** Working baseline; no production approval implied.
 
 **Context:** Many teams need the same hosting, security and integration foundations but have different business requirements and software release schedules.
+
+**Example (in plain English):** Imagine Network Operations and Finance both want AI agents. Each team understands its own business process, but neither should have to invent its own identity integration, deployment standards or audit logging. The platform provides those common capabilities; Network Operations still owns its diagnostic agent and Finance still owns its reporting agent.
+
+**How to interpret this decision:** Central governance is about who sets and enforces the rules, not which AWS account hosts the resources. A central platform can provision into centrally owned or business-unit accounts. Account placement remains open.
 
 **Decision:** Centralise the portal, standards, provisioning and shared platform controls. Application and agent teams remain accountable for their own software, releases and operational support. A central control plane does not require all workloads to run in one AWS account.
 
@@ -841,6 +851,10 @@ Physical account placement, authentication compatibility, Gateway topology, netw
 
 **Context:** Developers need a repeatable and understandable way to request approved agent infrastructure, integrations and access without becoming experts in every AgentCore API.
 
+**Example (in plain English):** A Network Operations developer selects 'new agent', a model, IAM authentication and an approved network-status tool. The portal generates a YAML file describing these requirements. YAML is a request for the desired AWS configuration, not Python agent code and not a set of credentials. The developer does not have to write CloudFormation.
+
+**How to interpret this decision:** The portal improves usability; manifests make the configuration repeatable. ADR-03 separately defines the approval mechanism. A portal submission alone changes nothing in AWS.
+
 **Decision:** Provide a developer portal with supported options. It generates version-controlled YAML manifests describing the requested state; automation validates and applies the approved state. Registering an agent does not require creating a business application.
 
 **Why / alternatives:** Direct AWS console changes are fast for a proof of concept but difficult to govern consistently; asking every team to hand-write IaC adds friction. A portal over declarative configuration provides a common entry point without making the UI itself the source of truth.
@@ -854,6 +868,10 @@ Physical account placement, authentication compatibility, Gateway topology, netw
 **Status:** Working baseline; no production approval implied.
 
 **Context:** Changes to infrastructure, permissions and integrations may affect several teams. They need review, an audit trail and repeatable deployment.
+
+**Example (in plain English):** The developer's YAML requests the network-status tool. GitHub shows the proposed change to the platform and, where necessary, the tool owner. Automated checks reject unsupported options. After the required approvals and merge, the platform pipeline applies the change and reports whether verification succeeded.
+
+**How to interpret this decision:** A PR records what was requested, reviewed and approved. The actual deployment result is separate. An approved PR does not guarantee successful provisioning, and a failed deployment must not be reported as an active access grant.
 
 **Decision:** The portal creates a pull request in the platform-owned configuration repository. Required checks and authorised approvals precede the merge; the merge triggers central provisioning. The portal does not perform privileged production writes directly.
 
@@ -869,6 +887,10 @@ Physical account placement, authentication compatibility, Gateway topology, netw
 
 **Context:** An agent is a reusable service. Applications, scripts, jobs and other agents can consume it; a consumer may not exist when the agent is first deployed.
 
+**Example (in plain English):** The Diagnostic Agent is deployed before any application exists. Its agent manifest describes the model, Runtime, tool permissions and owner. Later, a Network Operations Lambda and an engineer's approved script request access. The consumer records contain their caller identities and intended access; they do not duplicate the agent settings. If an application's IAM role does not exist yet, the request can remain pending until that role is created and verified.
+
+**How to interpret this decision:** The separation is between the agent's configuration and who is allowed to call it. A consumer is not necessarily an application. A portal may generate one logical request that updates several related records; the precise file layout and schema remain to be designed.
+
 **Decision:** Maintain separate agent and application/consumer configuration records, with explicit requested invocation grants between accountable identities and agent endpoints. A new agent can be published without consumers; access is approved separately.
 
 **Why / alternatives:** Embedding all consumers in an agent's software configuration couples access changes to software delivery. One giant application manifest obscures ownership. Separate records make reuse, revocation and impact analysis easier.
@@ -882,6 +904,10 @@ Physical account placement, authentication compatibility, Gateway topology, netw
 **Status:** Working baseline; no production approval implied.
 
 **Context:** Business capabilities such as reporting or diagnostics may be useful to multiple teams, while a single business application may need several distinct agents.
+
+**Example (in plain English):** A Network Operations application invokes Diagnostic and Incident Summary agents. A Service Desk application invokes the same Diagnostic agent plus its own Ticket Classification agent. Diagnostic is maintained once, with independently approved access for each caller. If the Service Desk loses access, Network Operations can continue using it.
+
+**How to interpret this decision:** ADR-04 is about recording configuration and permissions independently; ADR-05 is about the service reuse relationship that this enables. Reuse depends on compatible access and data scope, not simply discovering the agent in Registry.
 
 **Decision:** Publish independently reusable agents and permit multiple authorised consumers. A consuming application or automation can invoke several approved agents. Registry discovery and invocation permission are distinct.
 
@@ -897,6 +923,10 @@ Physical account placement, authentication compatibility, Gateway topology, netw
 
 **Context:** An independently released agent needs a deployment boundary, execution identity, endpoint access controls and an accountable owner.
 
+**Example (in plain English):** Network Operations releases Diagnostic every week and Finance releases Reporting monthly. In separate Runtimes, a release of Reporting need not replace Diagnostic's package, change its execution identity or alter its endpoint. Each Runtime has its own AWS deployment configuration; a named endpoint refers to a version of that configuration.
+
+**How to interpret this decision:** A Runtime is the hosting boundary for a deployed software package, not an individual Python class. A dedicated Runtime is our default for separately owned services, not a rule that every internal agent object gets one. Shared Gateways and shared code libraries remain possible.
+
 **Decision:** Prefer one dedicated Runtime per independently managed, released and secured agent. Distinguish the logical agent identifier from the underlying AWS Runtime and endpoint.
 
 **Why / alternatives:** Combining unrelated agents in one Runtime may reduce resource count but couples releases, role permissions and incident exposure. A dedicated Runtime improves independent lifecycle and isolation. It is not a claim that a dedicated Runtime is always cheaper.
@@ -910,6 +940,10 @@ Physical account placement, authentication compatibility, Gateway topology, netw
 **Status:** Working baseline; no production approval implied.
 
 **Context:** A single business workflow may contain several specialist agent objects that cooperate closely and are maintained by the same team.
+
+**Example (in plain English):** Diagnostic may internally use three Strands agent objects: a coordinator, a network-analysis specialist and a summary specialist. They can be modules or objects in one Python project, deployed together by one pipeline into one Runtime. A call to the Runtime is handled by that software; its code decides which specialists to invoke.
+
+**How to interpret this decision:** This is the exception to ADR-06. An internal specialist is not automatically an independently addressable AWS service with its own IAM boundary. If another team needs to reuse it independently, consider exposing a governed operation or promoting it to its own Runtime; assess permissions and lifecycle first.
 
 **Decision:** Allow multiple cooperating agents within one Runtime when they share ownership, a compatible execution identity and trust boundary, and a coordinated release lifecycle. Treat the software package as the deployment unit.
 
@@ -925,6 +959,10 @@ Physical account placement, authentication compatibility, Gateway topology, netw
 
 **Context:** If unrelated teams independently replace software in the same Runtime, changes may overwrite or break another team's agent and have unclear security ownership.
 
+**Example (in plain English):** Suppose Finance and Network Operations both attempt deployments to the same Runtime. Finance publishes its Reporting package while Network Operations publishes a Diagnostic package. These are competing changes to one deployment resource, not two independent installations that AWS automatically merges. Neither team has a reliable independent release boundary.
+
+**How to interpret this decision:** This is the ownership rule supporting ADR-06 and ADR-07. Several people or teams can collaborate on a common package with one accountable release owner and coordinated workflow. Separate release ownership requires separate deployment boundaries.
+
 **Decision:** Do not permit independent teams to deploy unrelated packages independently into the same Runtime. Assign a single accountable release owner and coordinated package. Use separate Runtimes for independently released services.
 
 **Why / alternatives:** Sharing a physical Runtime as if it were a general-purpose multi-tenant code deployment platform creates conflicting ownership and deployment sequencing. Service-level reuse across Runtimes preserves independence.
@@ -938,6 +976,10 @@ Physical account placement, authentication compatibility, Gateway topology, netw
 **Status:** Working baseline; no production approval implied.
 
 **Context:** The central platform should not assume each consuming team uses Lambda, ECS or a particular application framework. The owner of the workload knows how its credentials and trust must be established.
+
+**Example (in plain English):** A Network Operations Lambda already has an IAM execution role. An ECS task might instead use a task role; an external script might use approved temporary AWS credentials or an approved JWT client. The team knows the workload and owns its role or client configuration. It submits that identity to the platform and configures the caller's permitted invocation actions.
+
+**How to interpret this decision:** The platform does not invent an execution role for every possible application hosting technology. The caller's IAM role, the agent Runtime execution role and the privileged deployment role serve different purposes. ADR-10 covers the receiving side of access, which the consumer must not administer.
 
 **Decision:** Application or automation teams retain their existing workload IAM roles, trust relationships and identity-based permissions. They supply an approved calling identity or client configuration when requesting access. The platform validates identity and compatibility.
 
@@ -953,6 +995,10 @@ Physical account placement, authentication compatibility, Gateway topology, netw
 
 **Context:** An application team may be able to change its own IAM policy; the agent owner must still control who can invoke its published service.
 
+**Example (in plain English):** Assume Network Operations is in account A and Diagnostic is hosted in account B. The application owner grants its role permission to invoke the required Runtime and endpoint. The platform controls resource policies on both receiving resources. AWS requires both resource-side grants for cross-account access, as well as the caller's permission. In the same account, IAM evaluation differs; design and test the explicit restrictions rather than assuming a resource-policy allow list behaves the same everywhere.
+
+**How to interpret this decision:** The boundary must be enforceable even when the consuming team can change its own IAM identity policy. Determine the applicable resource policies, explicit denies, organisational IAM controls and JWT constraints for the chosen account topology. For example, test that an unrelated role with broad identity permissions cannot invoke Diagnostic. See [AWS resource-based policy guidance](https://docs.aws.amazon.com/bedrock-agentcore/latest/devguide/resource-based-policies.html).
+
 **Decision:** Platform automation manages approved Runtime and endpoint resource-side access policies where applicable, and approved JWT authoriser configuration. Record the granting consumer, owner, endpoint, environment and access status. Coordinate caller-side permissions with the consumer team.
 
 **Why / alternatives:** Relying solely on consumer-managed IAM can fail to provide the intended resource-side restriction. Giving every team broad target-policy administration weakens central governance.
@@ -966,6 +1012,10 @@ Physical account placement, authentication compatibility, Gateway topology, netw
 **Status:** Working baseline; no production approval implied.
 
 **Context:** Applications and agents evolve at different rates from infrastructure, access policies and one another.
+
+**Example (in plain English):** Three separate changes occur: the platform grants Service Desk access to Diagnostic; the agent team improves Diagnostic's prompt; and the application team adds a new button to its UI. The first runs the central provisioning workflow, the second the agent delivery workflow, and the third the application pipeline. None inherently requires the other two software releases.
+
+**How to interpret this decision:** The workflows may share reusable GitHub Actions and deployment services. This is a separation of triggers, permissions and lifecycle, not necessarily three new physical pipeline products per agent. ADR-15 explains who may perform privileged AWS deployment operations.
 
 **Decision:** Maintain three coordinated workflows: platform provisioning and access changes; agent configuration/code builds and approved release; application or consumer software release where applicable. Each has clear ownership and triggers.
 
@@ -981,6 +1031,10 @@ Physical account placement, authentication compatibility, Gateway topology, netw
 
 **Context:** Teams may want to reuse procedures and domain knowledge without operating an additional intelligent service for every task.
 
+**Example (in plain English):** A skill might describe the approved procedure for diagnosing a network fault: what evidence to inspect, what checks to perform and how to summarise findings. A tool might be a Lambda or MCP operation that actually retrieves a router's status. An agent reads the skill and uses authorised tools to perform the task.
+
+**How to interpret this decision:** A skill need not be separately hosted or independently callable. It may include instructions and supporting files, not just one prompt. Reusing it in two agents does not transfer either agent's IAM or Cedar permissions. Review skill content and any executable supporting resources under the appropriate supply-chain controls.
+
 **Decision:** Treat skills as versioned instructions and optional supporting resources consumed by an agent. Publish approved skills for discovery and reuse. Treat tools as callable operations; treat agents as executable software capable of orchestration.
 
 **Why / alternatives:** Making every procedure a separately hosted agent adds deployment and invocation overhead. Embedding all instructions in one prompt reduces reuse and maintainability.
@@ -994,6 +1048,10 @@ Physical account placement, authentication compatibility, Gateway topology, netw
 **Status:** Working baseline; no production approval implied.
 
 **Context:** People join, move and leave teams more frequently than agents are deployed. Some use cases need individual business permissions even where the application has an IAM workload role.
+
+**Example (in plain English):** An employee moves from Service Desk to Network Operations and needs read-only diagnostic access. Routine changes should update the governed Entra group membership, rather than editing Python or provisioning a new Runtime. A temporary exception for one employee may use a reviewed, expiring entitlement keyed by a stable verified identity. If Cedar must enforce the exception, the policy or supported identity attributes must be updated through the approved mechanism and the necessary trusted identity must reach the enforcement point.
+
+**How to interpret this decision:** A group is a source of entitlement, not a credential passed blindly in the request body. When a middleware application uses IAM/SigV4, the downstream service initially knows the workload identity, not the employee. Per-person rules are possible only with verified identity or delegation and tested policy integration. Group changes may take time to affect existing tokens or sessions.
 
 **Decision:** Use governed Entra groups/app roles for routine human entitlements and reviewed, time-limited exceptions where individual access is needed. Manage Cedar and other business policies through version-controlled provisioning when required; do not redeploy a Runtime for routine membership changes.
 
@@ -1009,6 +1067,10 @@ Physical account placement, authentication compatibility, Gateway topology, netw
 
 **Context:** As agents, skills and MCP integrations grow, teams need one discoverable inventory with ownership, versions and reuse information.
 
+**Example (in plain English):** A new developer searches for network diagnostics and finds Diagnostic, its published invocation contract, owner and available tools in Registry. They request access through the portal. GitHub records the approved grant; deployment verification confirms whether the AWS policy was actually applied; telemetry shows whether the grant has been used.
+
+**How to interpret this decision:** These are different questions: what exists (Registry), who should have access (approved manifests), what access is configured (reconciliation), and what has been used (telemetry). Do not assume Registry provides a complete reverse-dependency or IAM entitlement database. See [AWS Agent Registry](https://docs.aws.amazon.com/bedrock-agentcore/latest/devguide/registry.html).
+
 **Decision:** Prefer AWS Agent Registry for native discovery and publication. Keep approved desired access configuration in GitHub; use deployment verification and telemetry separately to distinguish approved, applied and observed access. Derive dependency views from manifests and Registry metadata where supported.
 
 **Why / alternatives:** Building a second catalogue immediately duplicates managed functionality. Treating catalogue visibility as an invocation grant is insecure; assuming complete native reverse-dependency tracking may create gaps.
@@ -1022,6 +1084,10 @@ Physical account placement, authentication compatibility, Gateway topology, netw
 **Status:** Proposed, requires validation; no production approval implied.
 
 **Context:** Agent teams need to release rapidly, but deployment APIs can modify security-sensitive Runtime settings as well as software.
+
+**Example (in plain English):** Network Operations commits a new Diagnostic prompt or Python implementation to its own GitHub repo. Its CI builds and tests an immutable release artifact. The protected deployment mechanism validates the artifact and approved settings, deploys a version and promotes the intended endpoint. The agent team is not automatically allowed to pass a new IAM role, change inbound authentication or remove network restrictions.
+
+**How to interpret this decision:** ADR-11 separates workflows; ADR-15 restricts the credentials that can execute privileged changes. This protects platform-managed infrastructure configuration, not arbitrary agent behaviour by itself. A code change can still misuse an existing permission, so least privilege, review and tool-policy tests remain necessary.
 
 **Decision:** Allow team-owned CI/CD to build, test and initiate releases. Use a protected platform-controlled deployment workflow or service to apply approved immutable artifacts or configuration, verify security settings and promote named endpoints. Restrict privileged credentials and role passing.
 
@@ -1037,6 +1103,10 @@ Physical account placement, authentication compatibility, Gateway topology, netw
 
 **Context:** An agent or Gateway may be shared by many consumers, but those consumers must use a compatible authentication configuration. Inbound and outbound authentication are independent.
 
+**Example (in plain English):** An AWS Lambda signs a Diagnostic invocation using its IAM role and SigV4. An authorised external client may instead have a JWT from an approved identity provider. A deployed Runtime configuration using IAM cannot simply also accept that JWT as an alternative native mode. Likewise, an IAM-facing Gateway can serve many IAM-authenticated callers and use its service role to invoke a Lambda while using OAuth for a compatible external MCP target.
+
+**How to interpret this decision:** Inbound means who calls the component. Outbound means how the component calls its dependency. The single inbound-mode constraint does not require an instance per caller or matching inbound/outbound authentication. If both Runtime modes are required, validate the named-version endpoint approach or an intermediary before approving a design. See [Gateway outbound authentication](https://docs.aws.amazon.com/bedrock-agentcore/latest/devguide/gateway-outbound-auth.html).
+
 **Decision:** Select IAM/SigV4 or OAuth/JWT as one native inbound mode per deployed Runtime configuration; select one inbound authoriser per Gateway. Allow many separately authorised compatible callers. Configure Gateway outbound credentials per target. Expose a single-select portal field and check compatibility before approval.
 
 **Why / alternatives:** Assuming IAM and JWT both work on one native endpoint leads to failed calls or unintended access. Creating a separate resource per caller is unnecessary. For mixed-mode consumers, evaluate separately versioned configurations/named endpoints, separate deployments or an approved authentication intermediary.
@@ -1050,6 +1120,10 @@ Physical account placement, authentication compatibility, Gateway topology, netw
 **Status:** Proposed, requires validation; no production approval implied.
 
 **Context:** An approved model or agent can still make an inappropriate tool request or disclose information. A prompt or provisioned guardrail is insufficient as a security boundary.
+
+**Example (in plain English):** A Service Desk caller is allowed to invoke Diagnostic. That does not mean Diagnostic may change network devices. Its model guardrail handles supported content risks; its execution identity scopes AWS actions; Gateway policy permits a status lookup and denies a network-change tool; the downstream system enforces record-level access. A misleading prompt asking the agent to reboot a router must not override those permissions.
+
+**How to interpret this decision:** Model guardrails, tool permissions and business-data permissions address different risks. A Gateway policy cannot protect an alternate direct path to the same backend; either prevent that path or enforce equivalent restrictions there. Test the identity actually available at each point and verify the guardrail is invoked, not merely created.
 
 **Decision:** Require least-privilege identities, enforced model guardrails where applicable, independent tool authorisation, downstream business/data permissions, controlled integrations and positive and negative release tests. Where Cedar is required, enforce active policy at the Gateway and prevent bypass.
 
@@ -1065,19 +1139,27 @@ Physical account placement, authentication compatibility, Gateway topology, netw
 
 **Context:** Many agents need a model, prompt, skills and approved tools rather than custom orchestration code. Teams still need ownership and a path to greater customisation.
 
+**Example (in plain English):** A team wants a reporting agent that reads approved tools and responds using a system prompt. It may not need custom Python initially. The platform may provision the managed harness from configuration and create a team-owned repository for the approved settings, skills and tests. If the team later needs custom retry logic or orchestration, they can assess migration to editable Strands code.
+
+**How to interpret this decision:** This is a proposed golden path rather than mandatory framework standardisation. AWS harness export does not automatically wire every integration (including Gateway tools and some memory configurations); inspect export notes and rebuild and test missing integrations. The repository also remains useful for agents that never migrate. See [AWS harness export](https://docs.aws.amazon.com/bedrock-agentcore/latest/devguide/harness-export.html).
+
 **Decision:** Evaluate the AWS managed harness as the default for suitable use cases, with standard Strands templates and custom code as alternatives. Create or link a team-owned GitHub repository from day one, including versioned behaviour/configuration, prompts, skills, tests and protected delivery workflows. Support controlled export or migration to editable code when required.
 
 **Why / alternatives:** Requiring custom code for every agent duplicates orchestration. A configuration-only service with no repository or migration path constrains future development. Providing all three patterns preserves choice and governance.
 
 **Consequences:** Validate managed harness security, feature/Region availability, invocation contract and limits. Native export can generate Strands Python, but unsupported features may require manual migration. Review generated code and migration notes; retain logical ownership and validate consumers, permissions and endpoint changes before cutover.
 
-**Validation:** Onboard a configuration-based agent, release an approved prompt change, and demonstrate an assessed migration to custom code without bypassing deployment controls. See Sections 3.2, 3.3 and 5.1–15 and 18.
+**Validation:** Onboard a configuration-based agent, release an approved prompt change, and demonstrate an assessed migration to custom code without bypassing deployment controls. See Sections 3.2, 3.3, 5.1 and 5.3; see also ADR-15.
 
 ### ADR-19 — Share Gateways within compatible boundaries (proposed)
 
 **Status:** Proposed architecture direction; production topology and compatibility remain subject to validation.
 
 **Context:** Many DevOps teams need to connect independently deployed agents to the same enterprise tools. A Gateway per agent or team unnecessarily duplicates target configurations, policies and operational responsibilities. Conversely, a single Gateway for the entire enterprise can concentrate quota, credential, policy-change and availability risks. A Gateway has one configured inbound authoriser; outbound authentication is selected per compatible target.
+
+**Example (in plain English):** Diagnostic and Incident Summary have separate Runtimes but both need a network-status API. They can use one IAM Gateway in the same approved environment and trust boundary. Each agent has its own calling identity and permitted tools. If Finance later needs restricted financial targets with different credentials or isolation requirements, a separate Gateway may be justified; a JWT-only incoming use case may also require its own compatible Gateway.
+
+**How to interpret this decision:** Sharing a Gateway is sharing the integration endpoint, not sharing every tool permission or the agent Runtime. Initially choose the minimum compatible Gateway deployment per environment and boundary. Physical account/network placement, blast radius, quotas, failover and private connectivity remain design work. A Gateway per team and one enterprise-wide Gateway are neither mandatory nor assumed.
 
 **Decision:** Prefer shared, platform-managed tool-facing Gateways within compatible trust, authentication, environment and operational boundaries. For an IAM-first golden path, initially deploy one IAM Gateway per applicable environment and boundary. Add a JWT Gateway only when an approved use case requires it. Do not set a hard maximum of two. Do not create a new Gateway merely because an agent, tool or team is onboarded. Create additional Gateways when inbound authentication, sensitive target access, credentials, account/network isolation, ownership, capacity or recovery requirements justify separation. Permit direct integrations only where approved equivalent controls are enforced.
 
@@ -1086,6 +1168,45 @@ Physical account placement, authentication compatibility, Gateway topology, netw
 **Consequences:** Central integration maintenance and reuse improve, but shared Gateways require carefully scoped roles, target credentials and per-caller tool authorisation. Changes and throttling can affect multiple teams. Evaluate actual quotas, network reachability, costs and recovery requirements. Gateway sharing does not automatically grant access to all tools.
 
 **Validation:** Demonstrate multiple authorised agents sharing a Gateway, denied access to unapproved tools, appropriate target authentication, separation of environment and restricted domains, capacity monitoring and prevention of direct bypass when mandated. Validate the IAM and JWT configurations before production approval. Sections 3.1, 3.4, 4.2, 6.2 and 6.4 develop the detailed placement, security, resilience and cost criteria.
+
+### ADR-20 — Mandatory end-user attribution and chargeback context (proposed)
+
+**Status:** Proposed platform requirement; precise implementation and validation pending.
+
+**Context:** An employee signs into an application using Microsoft Entra ID, but the application may invoke an IAM-authenticated Runtime and the agent may use IAM credentials for its Gateway and tools. AWS authenticates the immediate workload at each hop; the originating employee is not automatically known. The platform needs to trace activity to its initiator and allocate usage to the appropriate business cost centre.
+
+**Example (in plain English):** An employee from Network Operations asks the Diagnostic Agent for a report. The application backend has authenticated the employee and supplies their stable Entra user ID, tenant ID, a request ID and an approved cost-centre reference. The backend invokes the Runtime using its service IAM role. The agent records the originating user and keeps the request correlated with subsequent tool calls. An auditor can identify the application role, agent role and originating employee. A scheduled job instead identifies its registered workload and cost centre, not a fabricated employee.
+
+**Decision:** Require a platform-standard identity and attribution context for all invocations. For human-initiated work, a stable originating user identifier and issuer/tenant are mandatory, regardless of whether IAM or OAuth is used between components. The authenticated application backend must derive the ID from its established user session, not directly from an editable client field. For autonomous workloads, require a registered workload identifier and approved cost allocation. Human-triggered asynchronous or agent-to-agent work retains the original attribution and correlation trail; it must not silently become anonymous automation. The platform must validate the permitted actor type for the caller and reject missing or malformed required context.
+
+An illustrative contract, not a final schema:
+
+```json
+{
+  "requestId": "req-12345",
+  "actor": {
+    "type": "human",
+    "userId": "<Entra object ID>",
+    "tenantId": "<Entra tenant ID>"
+  },
+  "costCentre": "NET-OPS",
+  "prompt": "Summarise open network incidents"
+}
+```
+
+**What the user ID proves:** The IAM signature establishes the immediate AWS caller. A plain user ID in a JSON body is an assertion by that caller, not independent proof that the employee made the request. Trust that assertion for audit attribution only from an approved backend that derives it from an authenticated session; record its provenance and assurance level. Do not use it alone for individual data access or privileged tool authorisation. Where those decisions depend on the person, require appropriately validated, audience-scoped delegated tokens or signed identity assertions from an approved issuer, or independent authoritative entitlement verification bound to a verified identity. Deny the operation if its required assurance is unavailable. Full OAuth across every hop is not a platform requirement.
+
+**Chargeback:** Retain an approved department/cost-centre reference with each request, resolved or verified against enterprise finance/identity mappings and the registered consumer's allocation rules. User department is not necessarily the cost owner. Do not accept a user-editable department field as the basis for billing. Define allocation of shared services, retries and asynchronous calls in Section 6.4; correlate measured usage and avoid double counting.
+
+**Enforcement and ownership:** The platform team defines the request contract, approved entry-point validation, correlation, redaction, retention and audit requirements; application teams derive user context from their authenticated sessions; agent teams preserve it outside model-generated content and propagate it only to authorised recipients; security/identity and finance teams govern identity assurance and cost allocation respectively. An approved standard Runtime wrapper, intermediary or equivalent managed-harness integration must enforce the contract before model/tool execution. Where a managed harness cannot meet it, use the approved wrapper or custom Runtime pattern. Restrict bypass paths. Runtime allowlisted headers or a structured payload are transport options, not identity verification. An IAM Gateway ordinarily evaluates the authenticated IAM identity, not an arbitrary user field as an authenticated principal. JWT claims or supported trusted identity mechanisms can support stronger policy decisions. AWS IAM origin identity is preview and must not be assumed to carry the original person automatically.
+
+**Audit:** Record a minimal stable user/workload identifier, provenance, immediate caller, logical agent, relevant tool/target and outcome, correlation ID and approved cost attribution as applicable. Maintain an end-to-end causal audit trail, using correlated platform/target records if a downstream service cannot accept user metadata. Do not require disclosure of personal data to every target or model; never log access tokens, credentials or unnecessary prompt content. For individual authorisation, correlation alone is not sufficient.
+
+**Why / alternatives:** IAM-only authentication is useful for service-to-service security but does not by itself identify the employee. Requiring full delegated OAuth for every operation is unnecessary for many service-level decisions and may not be supported by all targets. Mandating a standard attribution contract plus stronger identity assurance where needed provides accountability without confusing a caller assertion with proof.
+
+**Validation:** Demonstrate two employees using the same application IAM role with distinct attributable requests; reject missing IDs and disallowed actor types; prevent frontend/model spoofing; reject unauthorised per-user operations when only a plain ID is supplied; verify token validation and correlation where required. Test autonomous jobs, human-triggered async work, cross-agent correlation, cost-centre mapping, shared usage allocation, redaction and retention. See Sections 4.1, 4.2, 5.1, 6.1 and 6.4.
+
+**References:** [Runtime custom headers](https://docs.aws.amazon.com/bedrock-agentcore/latest/devguide/runtime-header-allowlist.html) · [Gateway policy conditions](https://docs.aws.amazon.com/bedrock-agentcore/latest/devguide/policy-conditions.html) · [Microsoft Entra access tokens](https://learn.microsoft.com/en-us/entra/identity-platform/access-tokens).
 
 These records document the reasoning behind the design baseline. Detailed implementation choices, approval records and test evidence remain to be completed in the relevant chapters. Account topology, exact Gateway count, Region selection and production security configuration are not yet locked decisions.
 
@@ -1162,3 +1283,4 @@ Record current AWS documentation, configuration evidence and dated positive and 
 | 0.9.7 | Expanded all 19 ADRs with clear context, decisions, rationale, alternatives, consequences and validation requirements; added a linked ADR index. |
 | 0.9.8 | Established the README as primary reading material with a grouped decision/rationale summary; retained the SAD as the single detailed architecture reference, including all full ADRs. |
 | 0.9.9 | Consolidated 22 planned chapters into eight without losing existing architecture content; updated cross-references, diagram numbering, the Registry catalogue direction and the network/PrivateLink design placeholder. |
+| 0.9.10 | Explained all 19 ADRs using connected enterprise examples and explicit interpretation of each decision; clarified overlapping decisions, AWS constraints and ownership. Expanded the README decision guide and linked each ADR. Added proposed ADR-20 for mandatory end-user attribution and chargeback context, including IAM-only flows. Existing decision status and planned topology unchanged. |
