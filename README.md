@@ -2,7 +2,7 @@
 
 An enterprise reference architecture for building and governing AI agents on AWS using Amazon Bedrock AgentCore. A central platform team provides shared infrastructure, security and automation while independent DevOps teams develop and operate their own applications and agents.
 
-**Current baseline:** v0.9.5 · Architecture under development
+**Current baseline:** v0.9.6 · Architecture under development
 
 ## Platform in a nutshell
 
@@ -42,6 +42,35 @@ The agent is software executing inside AgentCore Runtime, not the Runtime itself
 5. The agent returns the response to the consumer.
 
 The **agent**, not the model, coordinates model and tool calls. Bedrock and AgentCore Gateway are separate dependencies, not consecutive steps in a fixed network path. The platform portal is not involved in this live request.
+
+## Gateway sharing strategy
+
+**Share Gateways by default; do not deploy one per agent or team.** An AgentCore Gateway provides a common secured MCP interface to existing MCP servers, Lambda functions and APIs. It can serve many compatible authorised agents, while Cedar policies restrict individual tool calls.
+
+Start with one shared IAM Gateway per environment and compatible trust boundary if IAM is the initial requirement. Add a separate JWT Gateway only when an approved use case requires JWT inbound access. Two Gateways are an illustrative starting arrangement, not an enterprise-wide limit.
+
+```mermaid
+flowchart TD
+    A["Many independently deployed agents"]
+    A --> I["Shared IAM Gateway<br/>IAM inbound"]
+    A --> J["Shared JWT Gateway<br/>Only when required"]
+    I --> T["Approved enterprise tools"]
+    J --> T
+```
+
+The diagram represents alternative compatible connections, not permission for every agent to access both Gateways or every tool. Each Gateway has its own targets, permissions and credentials.
+
+| Reason for a new Gateway | Decision |
+|---|---|
+| New DevOps team, agent or compatible tool | Reuse an existing Gateway where possible. |
+| Different required inbound authentication | Use a compatible Gateway or create one if none exists. |
+| Sensitive tools, different credentials or trust boundaries | Consider a dedicated Gateway. |
+| Different account, network, owner, capacity or recovery requirements | Assess whether separation is justified. |
+| Production versus non-production | Keep environment security boundaries separate. |
+
+Sharing reduces duplicate integration and policy administration, but concentrates quotas, failure exposure and security policy complexity. The platform team must test per-caller tool permissions, prevent bypass of required controls, monitor capacity and review ownership. Approved direct integrations remain possible where equivalent controls are enforced.
+
+See [ADR-19 — Gateway sharing strategy](architecture/SAD.md#adr-19--share-gateways-within-compatible-boundaries-proposed).
 
 ## Authentication and authorisation
 
@@ -102,6 +131,10 @@ Supporting AWS services such as Agent Registry, Memory, Identity, Browser and Co
 5. The target API checks its own credentials and determines which records the effective caller may access. If individual user permissions are needed, trusted user identity must reach that enforcement point.
 
 The same agent can be invoked by an approved automation job without the employee sign-in step. IAM access to the agent is not permission to call every tool, and tool permission is not permission to access every business record. Guardrails and evaluations supplement these controls; they do not replace them.
+
+## Architecture decisions
+
+The architecture decision register records the proposed design baseline, including Runtime isolation, identity and access ownership, repository and CI/CD boundaries, Registry, authentication compatibility and Gateway sharing. See [Chapter 22 — Architecture Decision Records](architecture/SAD.md#22-architecture-decision-records). Individual decisions will be developed and validated as the corresponding chapters progress.
 
 ## Design status and further detail
 
