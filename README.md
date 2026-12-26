@@ -31,6 +31,18 @@ Enterprise identity, security and data owners retain responsibility for their re
 
 ![High-level enterprise architecture](architecture/diagrams/2-2-integrated.svg)
 
+### How the agent processes a request
+
+The agent is software executing inside AgentCore Runtime, not the Runtime itself. The AWS managed harness provides the orchestration loop, or a team can implement it in custom agent code.
+
+1. The consumer sends a request to the approved Runtime or harness endpoint.
+2. The agent calls Amazon Bedrock (or an approved model provider) with its instructions and the request.
+3. If the model requests a tool, the agent invokes the authorised tool through the Gateway or an approved direct integration.
+4. The result returns to the agent, which supplies it to the model. This loop repeats as needed, within configured limits.
+5. The agent returns the response to the consumer.
+
+The **agent**, not the model, coordinates model and tool calls. Bedrock and AgentCore Gateway are separate dependencies, not consecutive steps in a fixed network path. The platform portal is not involved in this live request.
+
 ## Authentication and authorisation
 
 **Authentication** establishes who or what is making a request. **Authorisation** determines what that identity is allowed to do. They apply at several different points, not just when an agent is first invoked.
@@ -45,7 +57,9 @@ The diagram shows a typical live request using AgentCore Gateway as an MCP serve
 flowchart TD
     U["Human user (if applicable)"]
     C["Approved consumer<br/>Application, script, job or another agent"]
-    R["AgentCore Runtime / harness<br/>Agent invocation permissions"]
+    subgraph Runtime["AgentCore Runtime — invocation permissions"]
+        R["Agent software<br/>Managed harness or custom code"]
+    end
     M["AI model<br/>Model access and guardrails"]
     G["AgentCore Gateway (MCP endpoint)<br/>Gateway access and Cedar tool policies"]
     T["Target: MCP server, Lambda or API<br/>Target authentication and permissions"]
