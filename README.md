@@ -2,7 +2,9 @@
 
 An enterprise reference architecture for building and governing AI agents on AWS using Amazon Bedrock AgentCore. A central platform team provides shared infrastructure, security and automation while independent DevOps teams develop and operate their own applications and agents.
 
-**Current baseline:** v0.9.7 · Architecture under development
+**Current baseline:** v0.9.8 · Architecture under development
+
+This README is the main reading material for the platform. It explains the overall architecture, how teams use it, security boundaries and the reasons behind the key design decisions. The detailed Solution Architecture Document (SAD) is a supporting reference, not a prerequisite.
 
 ## Platform in a nutshell
 
@@ -134,13 +136,34 @@ The same agent can be invoked by an approved automation job without the employee
 
 ## Architecture decisions
 
-The architecture decision register records the proposed design baseline, including Runtime isolation, identity and access ownership, repository and CI/CD boundaries, Registry, authentication compatibility and Gateway sharing. See [Chapter 22 — Architecture Decision Records](architecture/SAD.md#22-architecture-decision-records). All 19 current decisions now include the context, decision, rationale, alternatives, consequences and validation requirements. Detailed implementation and approval evidence will be developed as the corresponding chapters progress.
+An Architecture Decision Record (ADR) explains what we decided, why we chose that approach and its trade-offs. The following summary groups the 19 current decisions by subject, so readers can understand the design without reading every detailed record.
+
+| Key decision | Why we chose it | ADRs |
+|---|---|---|
+| One logically central platform, independent DevOps teams | Avoid duplicating infrastructure and security while preserving team ownership and release autonomy. | 01 |
+| Portal-generated YAML and approved GitHub pull requests | Make requests repeatable, reviewable and auditable without giving the portal unrestricted production access. | 02–03 |
+| Independent agent and consumer registration; many-to-many reuse | An agent can be provisioned without an application. Authorised applications, scripts, jobs and other agents can reuse it without duplicating software. | 04–05 |
+| Dedicated Runtime by default for independently released agents; shared Runtime only for cohesive software | Preserve security and release boundaries. Cooperating agents with a common owner and lifecycle can share a package without unnecessary remote calls. | 06–08 |
+| Consumers own their workload identities; platform governs agent-side permissions; human entitlements have a separate lifecycle | Avoid coupling the platform to application hosting. Keep access least-privilege, accountable and independently revocable. | 09–10, 13 |
+| Separate infrastructure, agent and application delivery workflows; restrict privileged releases | Allow independent software delivery without bypassing approved IAM, networking and Runtime configuration. | 11, 15 |
+| Reusable skills and AWS Agent Registry | Avoid rebuilding domain instructions and reusable capabilities. Discovery does not grant invocation permission. | 12, 14 |
+| One native inbound authentication mode per deployed Runtime configuration or Gateway; many compatible authorised callers | Match callers to the appropriate endpoint and avoid assuming IAM and JWT can be used simultaneously on one native configuration. Gateway target credentials are independent. | 16 |
+| Independently enforced model, tool and business-data controls | Model instructions and guardrails alone cannot enforce access permissions. Test each boundary. | 17 |
+| Configuration-first agents with team-owned GitHub repositories | Avoid unnecessary custom orchestration while retaining ownership, versioning and a path to editable custom code. Managed harness suitability must be validated. | 18 |
+| Shared Gateways by default within compatible boundaries | Reduce integration duplication and operational overhead without imposing a fixed Gateway count or weakening isolation. | 19 |
+
+Read the [complete architecture decision register](architecture/SAD.md#22-architecture-decision-records) for the full rationale, alternatives, consequences and validation requirements. ADRs remain in the SAD; there is no separate ADR document. These are working design directions, not production-approved configurations.
 
 ## Design status and further detail
 
-Chapters 1 and 2 cover the executive summary and high-level architecture. Chapter 3 (requirements and architecture principles) is next. Chapter 22 contains the 19 architecture decision records. The remaining chapters and appendices are planned; implementation folders are placeholders, not deployed infrastructure.
+We maintain only two main architecture documents:
 
-The full architecture document linked above contains the detailed design, chapter index, architecture decisions and supporting references. The README is the starting point for understanding the platform.
+| Document | How to use it |
+|---|---|
+| README (this page) | Main reading material: understand the complete platform at a high level and its key decisions. |
+| [Solution Architecture Document](architecture/SAD.md) | Detailed reference: implementation architecture, full ADRs, diagrams, technical constraints, design options and validation requirements. |
+
+The SAD's chapter headings and appendices are sections of one document, not separate documents. Chapters 1–2 and the architecture decisions in Chapter 22 are developed; Chapter 3 is next. Other chapters remain planned. The implementation folders contain brief placeholders, not additional design documents or deployed infrastructure. As implementation begins, add technical documentation alongside code only where necessary; avoid duplicating the README and SAD.
 
 This is an independent reference design, not a description of any particular organisation's internal systems.
 
