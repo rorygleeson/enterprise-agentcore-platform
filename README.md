@@ -2,7 +2,7 @@
 
 An enterprise reference architecture for building and governing AI agents on AWS using Amazon Bedrock AgentCore. A central platform team provides shared infrastructure, security and automation while independent DevOps teams develop and operate their own applications and agents.
 
-**Current baseline:** v0.9.6 · Architecture under development
+**Current baseline:** v0.9.7 · Architecture under development
 
 ## Platform in a nutshell
 
@@ -134,11 +134,11 @@ The same agent can be invoked by an approved automation job without the employee
 
 ## Architecture decisions
 
-The architecture decision register records the proposed design baseline, including Runtime isolation, identity and access ownership, repository and CI/CD boundaries, Registry, authentication compatibility and Gateway sharing. See [Chapter 22 — Architecture Decision Records](architecture/SAD.md#22-architecture-decision-records). Individual decisions will be developed and validated as the corresponding chapters progress.
+The architecture decision register records the proposed design baseline, including Runtime isolation, identity and access ownership, repository and CI/CD boundaries, Registry, authentication compatibility and Gateway sharing. See [Chapter 22 — Architecture Decision Records](architecture/SAD.md#22-architecture-decision-records). All 19 current decisions now include the context, decision, rationale, alternatives, consequences and validation requirements. Detailed implementation and approval evidence will be developed as the corresponding chapters progress.
 
 ## Design status and further detail
 
-Chapters 1 and 2 cover the executive summary and high-level architecture. Chapter 3 (requirements and architecture principles) is next. The remaining chapters and appendices are planned; implementation folders are placeholders, not deployed infrastructure.
+Chapters 1 and 2 cover the executive summary and high-level architecture. Chapter 3 (requirements and architecture principles) is next. Chapter 22 contains the 19 architecture decision records. The remaining chapters and appendices are planned; implementation folders are placeholders, not deployed infrastructure.
 
 The full architecture document linked above contains the detailed design, chapter index, architecture decisions and supporting references. The README is the starting point for understanding the platform.
 
