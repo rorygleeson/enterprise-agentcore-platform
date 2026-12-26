@@ -8,8 +8,8 @@ Public enterprise reference design. It explains how a central platform team supp
 
 | Document control | Value |
 |---|---|
-| Version | 0.9.4 |
-| Date | 24 December 2026 |
+| Version | 0.9.5 |
+| Date | 27 December 2026 |
 | Status | Architecture under development — Chapters 1–2 reviewed and overview expanded; proposed baseline awaiting approval |
 | Structure | Agreed baseline: 22 chapters and six appendices |
 | Architecture owner | Enterprise Architecture (proposed) |
@@ -175,6 +175,8 @@ Security has two related but distinct questions: authentication establishes who 
 For example, an Entra group can identify Network Operations users who are entitled to open an application. The application itself may use an IAM role to invoke a particular agent. A downstream network API may then need to check the individual user's permission to see a specific network record. Passing the first check does not imply passing the others.
 
 Microsoft Entra ID is the working enterprise identity-provider assumption. Entra security groups and application roles provide governed mechanisms for developer portal access, approval responsibilities and business application entitlements. Group membership alone does not grant unrestricted access to all agents, tools or data. Application-to-agent permissions, agent-to-tool permissions and downstream business authorisation are separate controls. For IAM-based application invocation, delivery teams retain their existing workload IAM roles and manage their identity-based permissions; the platform governs Runtime and endpoint resource-based policies, and also governs approved JSON Web Token (JWT) authoriser settings and applicable resource policy conditions for token-based access. OAuth-based and delegated-user patterns are supported through approved authentication and authorisation configurations, subject to technical compatibility and validation. Trusted user identity must be preserved where individual authorisation or audit requires it.
+
+**Important AWS design constraint.** A single deployed Runtime configuration uses either IAM/SigV4 or OAuth/JWT for native inbound calls, not both simultaneously. A Gateway similarly has one configured inbound authoriser. This does not limit either resource to one consumer: many approved callers can share the resource using the selected compatible mode. Runtime inbound authentication, Gateway inbound authentication and outbound target credentials are independent choices. The portal must therefore check authentication compatibility as well as authorisation when a team requests reuse. Section 2.5.1 explains the implications and alternatives.
 
 #### How the platform is operated
 
@@ -582,16 +584,27 @@ Figure 2-13 shows the security boundaries along this request. Each arrow may rep
 
 #### 2.5.1 Authentication compatibility for reusable agents
 
-Native IAM with AWS Signature Version 4 (SigV4) request signing and OAuth/JWT bearer tokens are not simultaneous authentication modes on one Runtime. Gateway inbound and target authentication are separate choices. A JWT-facing Gateway does not automatically send a delegated user token to a Runtime or tool. A consumer may discover an agent but be incompatible with its invocation configuration.
+A Runtime's inbound authentication mode determines how a caller proves its identity when invoking the agent. A Gateway's inbound authentication mode determines how a caller proves its identity when invoking the Gateway. These are separate decisions, and both AWS resource types require an explicit, compatible configuration.
+
+| Component | Native inbound authentication | Outbound authentication |
+|---|---|---|
+| AgentCore Runtime / harness | IAM/SigV4 **or** OAuth/JWT; one mode per deployed configuration | Agent software or approved harness integrations use appropriate execution identities and credentials for each dependency. |
+| AgentCore Gateway | One configured authoriser per Gateway; IAM or JWT are the proposed approved defaults | Credentials selected per target; different targets may use IAM, OAuth or API keys where supported. |
+
+**One mode does not mean one caller.** For example, the Customer Service and Finance applications can share one IAM-authenticated Reporting agent if both workload roles are separately authorised and have compatible network access. There is no need to deploy another Runtime merely because another IAM role or AWS account is involved. A compatible JWT-configured service may also serve multiple authorised consumers, subject to issuer, audience, client, scope and claim restrictions. However, a JWT-only consumer cannot directly invoke the same IAM-configured endpoint using its bearer token as native inbound authentication.
+
+AWS documents that different Runtime versions can use different inbound authentication configurations. A version-specific named endpoint may therefore be an alternative to a separate Runtime deployment, but validate actual endpoint routing, policy evaluation, version promotion, caller isolation, operational ownership and harness-specific compatibility before approving this pattern. Do not assume a single endpoint accepts both modes. Separate deployments or a controlled authentication intermediary remain alternatives where distinct trust or release boundaries are needed.
+
+Gateway inbound and target authentication are separate choices. A JWT-facing Gateway does not automatically send a delegated user token to a Runtime or tool. A consumer may discover an agent but be incompatible with its invocation configuration. See [AWS Runtime inbound and outbound authentication](https://docs.aws.amazon.com/bedrock-agentcore/latest/devguide/runtime-oauth.html).
 
 | Consumer / requirement | Proposed approach |
 |---|---|
 | AWS backend with workload role | IAM/SigV4 is the proposed first service-to-service golden path. |
 | OAuth-native backend or delegated user context | Validate JWT issuer, audience, trusted claims and supported authoriser configuration. |
-| Both modes required for one capability | Assess approved authentication intermediary with explicit authorisation and trusted identity propagation, or separate Runtime deployments if justified. |
+| Both modes required for one capability | Evaluate independently configured Runtime versions and named endpoints, separate deployments, or an approved intermediary with explicit authorisation and trusted identity propagation. Validate compatibility before granting access. |
 | Consumers with same authentication configuration | Share approved Runtime endpoint, limiting each consumer to required access. |
 
-An intermediary adds a hop, identity and failure boundary; separate deployment adds resource and release overhead. Validate the identity chain in Chapters 10, 11 and 20. This is a proposed direction, not a locked enterprise authentication decision. See [AWS resource policies and authentication](https://docs.aws.amazon.com/bedrock-agentcore/latest/devguide/resource-based-policies.html).
+The agent and Gateway provisioning forms must use a single-select inbound authentication setting, not a multi-select list. The access workflow must validate compatibility with the published endpoint before approving a grant. Gateway target configuration selects outbound authentication independently for each target. Record these fields in manifests and Registry metadata without storing credentials. An intermediary adds a hop, identity and failure boundary; separate deployment adds resource and release overhead; version-specific configurations require careful endpoint management. Validate the identity chain in Chapters 10, 11 and 20. This is a proposed direction, not a locked enterprise authentication decision. See [AWS resource policies and authentication](https://docs.aws.amazon.com/bedrock-agentcore/latest/devguide/resource-based-policies.html).
 
 #### 2.5.2 Identity and authorisation at each boundary
 
@@ -826,7 +839,7 @@ The following principles summarise the proposed design baseline for this referen
 | ADR-13 | Infrastructure provisioning and individual user-access provisioning have separate lifecycles. |
 | ADR-14 | AWS Agent Registry is the preferred enterprise discovery catalogue; approved GitHub manifests remain the source of desired access configuration. Registry-based dependency tracking is subject to validation. |
 | ADR-15 (proposed) | Team-owned agent pipelines use platform-controlled privileged deployment workflows that preserve approved Runtime security configuration. |
-| ADR-16 (proposed) | Select one approved inbound authentication configuration per Runtime; do not assume simultaneous native IAM and JWT invocation. |
+| ADR-16 (proposed) | Select one approved native inbound authentication mode per deployed Runtime configuration and one authoriser per Gateway; compatible authorised consumers may share either resource. Gateway outbound credentials are configured per target. Validate distinct Runtime versions/endpoints or other approved patterns if both modes are required for a logical agent. |
 | ADR-17 (proposed) | Mandatory model, tool and data controls require enforced configuration and positive and negative tests. |
 | ADR-18 (proposed) | Evaluate AWS managed harness for configuration-based agents; offer platform standard code and custom agent alternatives when required. Provide each independently owned agent with a team-owned GitHub repository or approved repository binding and a controlled migration path. |
 
@@ -848,8 +861,8 @@ The full decision records and validation evidence remain to be developed.
 
 | Capability | Documented constraint / validation |
 |---|---|
-| Runtime inbound authentication | One native authentication configuration. Validate IAM and JWT patterns. |
-| Gateway inbound and outbound | One inbound authoriser; validate target protocols and credential combinations separately. |
+| Runtime inbound authentication | IAM/SigV4 or OAuth/JWT, one native inbound mode per deployed configuration; many compatible callers possible. Validate version-specific endpoints, policies and harness invocation before approving mixed-mode reuse. |
+| Gateway inbound and outbound | One inbound authoriser per Gateway; target-specific outbound authentication can differ across targets. Validate target protocols and credential combinations separately. |
 | Cedar | Validate principal type, schema, engine and policy enforcement state; test denied calls. |
 | Runtime packaging | ECR image or direct Python ZIP in S3; validate dependencies, architecture and immutable references. |
 | Registry | Current agent-registry namespace; regional auto-detection scope, visibility and publication controls. |
@@ -902,3 +915,4 @@ Record current AWS documentation, configuration evidence and dated positive and 
 | 0.9.2 | Added proposed configuration-driven agent patterns, team-owned repository bootstrap and controlled migration to custom agent code. |
 | 0.9.3 | Expanded the executive summary and README with a complete platform lifecycle and ownership overview; clarified default managed-agent pattern, team repository handover and native harness export to editable Strands Python, including migration limitations. |
 | 0.9.4 | Clarified that agents are independently provisioned callable services, application deployment is optional, and authorised scripts, jobs, agents and external workloads can consume them through a documented invocation contract. |
+| 0.9.5 | Clarified authentication configuration limits, many-caller reuse, independent inbound/outbound settings, Runtime version alternatives and portal compatibility checks; consolidated recent README security and orchestration improvements. |
