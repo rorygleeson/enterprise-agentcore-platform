@@ -2,7 +2,7 @@
 
 An enterprise reference architecture for building and governing AI agents on AWS using Amazon Bedrock AgentCore. A central platform team provides shared infrastructure, security and automation while independent DevOps teams develop and operate their own applications and agents.
 
-**Current baseline:** v0.9.8 · Architecture under development
+**Current baseline:** v0.9.9 · Architecture under development
 
 This README is the main reading material for the platform. It explains the overall architecture, how teams use it, security boundaries and the reasons behind the key design decisions. The detailed Solution Architecture Document (SAD) is a supporting reference, not a prerequisite.
 
@@ -29,7 +29,7 @@ Enterprise identity, security and data owners retain responsibility for their re
 
 ## Architecture
 
-[Read the Solution Architecture Document (SAD)](architecture/SAD.md) — the full design, including all 13 architecture diagrams. Start with Chapters 1 and 2; later chapters will develop the detailed implementation requirements.
+[Read the Solution Architecture Document (SAD)](architecture/SAD.md) — the full design, including all 13 architecture diagrams. Chapter 1 contains the high-level architecture; most detailed design sections are still planned.
 
 ![High-level enterprise architecture](architecture/diagrams/2-2-integrated.svg)
 
@@ -44,6 +44,12 @@ The agent is software executing inside AgentCore Runtime, not the Runtime itself
 5. The agent returns the response to the consumer.
 
 The **agent**, not the model, coordinates model and tool calls. Bedrock and AgentCore Gateway are separate dependencies, not consecutive steps in a fixed network path. The platform portal is not involved in this live request.
+
+## Central catalogue and private networking
+
+Use **AWS Agent Registry** as the proposed common discovery and publication point for approved agents, MCP servers, tools and skills. Teams discover capabilities through the portal or supported Registry interfaces, while the platform curates published records and tracks owners and approved access. Registry is not the tool execution path and discovering a capability does not grant invocation permissions. GitHub remains the approved access/configuration record; Gateways and downstream services enforce tool permissions.
+
+**Network design is still planned.** Evaluate AWS PrivateLink for private Runtime invocation, Gateway and control-plane access. Separately assess Runtime outbound VPC access to private enterprise APIs, cross-account and on-premises connectivity, private DNS, network security, endpoint policies and cost. A private ingress path does not automatically provide private outbound access. Physical placement and endpoint topology are not yet selected.
 
 ## Gateway sharing strategy
 
@@ -118,7 +124,7 @@ If an IAM consumer and a JWT consumer need the same agent, they cannot both dire
 
 AWS also provides Gateway inbound modes `AUTHENTICATE_ONLY` (confirms IAM identity but delegates authorisation) and `NONE` (no native inbound authentication/authorisation). Neither is an approved default in this design. Emerging outbound mechanisms, such as preview JWT-SVID, are subject to separate validation. API keys identify or authenticate a client in some implementations; they are not proof of an individual user's identity.
 
-Supporting AWS services such as Agent Registry, Memory, Identity, Browser and Code Interpreter have their own IAM access controls; Registry discovery never grants agent invocation, and access to Memory or credentials must be scoped separately. The detailed compatibility matrix belongs in the SAD.
+Registry discovery supports IAM or JWT according to its configuration; Registry administration uses IAM. Supporting AWS services such as Memory, Identity, Browser and Code Interpreter have their own IAM controls. Registry discovery never grants agent invocation, and access to Memory or credentials must be scoped separately. The detailed compatibility matrix belongs in the SAD.
 
 **MCP is a protocol, not an identity provider.** It standardises how agents discover and call tools. AgentCore Gateway can expose an MCP endpoint with AWS-native authentication and Cedar tool-level authorisation. A separately hosted MCP server can also enforce its own authentication and tool permissions; HTTP MCP commonly uses OAuth. MCP itself does not guarantee authentication or authorisation. The platform requires approved protection for enterprise tools regardless of how they are exposed.
 
@@ -152,7 +158,7 @@ An Architecture Decision Record (ADR) explains what we decided, why we chose tha
 | Configuration-first agents with team-owned GitHub repositories | Avoid unnecessary custom orchestration while retaining ownership, versioning and a path to editable custom code. Managed harness suitability must be validated. | 18 |
 | Shared Gateways by default within compatible boundaries | Reduce integration duplication and operational overhead without imposing a fixed Gateway count or weakening isolation. | 19 |
 
-Read the [complete architecture decision register](architecture/SAD.md#22-architecture-decision-records) for the full rationale, alternatives, consequences and validation requirements. ADRs remain in the SAD; there is no separate ADR document. These are working design directions, not production-approved configurations.
+Read the [complete architecture decision register](architecture/SAD.md#8-architecture-decision-records) for the full rationale, alternatives, consequences and validation requirements. ADRs remain in the SAD; there is no separate ADR document. These are working design directions, not production-approved configurations.
 
 ## Design status and further detail
 
@@ -163,7 +169,7 @@ We maintain only two main architecture documents:
 | README (this page) | Main reading material: understand the complete platform at a high level and its key decisions. |
 | [Solution Architecture Document](architecture/SAD.md) | Detailed reference: implementation architecture, full ADRs, diagrams, technical constraints, design options and validation requirements. |
 
-The SAD's chapter headings and appendices are sections of one document, not separate documents. Chapters 1–2 and the architecture decisions in Chapter 22 are developed; Chapter 3 is next. Other chapters remain planned. The implementation folders contain brief placeholders, not additional design documents or deployed infrastructure. As implementation begins, add technical documentation alongside code only where necessary; avoid duplicating the README and SAD.
+The SAD has eight chapters. The overview in Chapter 1 and 19 architecture decisions in Chapter 8 are developed; detailed requirements and Chapters 2–7 are mainly placeholders. No detailed implementation has been completed. The implementation folders contain brief placeholders, not additional design documents or deployed infrastructure. As implementation begins, add technical documentation alongside code only where necessary; avoid duplicating the README and SAD.
 
 This is an independent reference design, not a description of any particular organisation's internal systems.
 
