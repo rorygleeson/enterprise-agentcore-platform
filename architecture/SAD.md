@@ -4,11 +4,13 @@
 
 Public enterprise reference design. It explains how a central platform team supports multiple independent DevOps teams using AWS AgentCore.
 
-**Start here:** [Executive summary](#1-executive-summary) · [High-level architecture](#2-high-level-solution-architecture) · [Architecture decisions](#22-architecture-decision-records) · [Version history](#version-history)
+**Main reading material:** [Platform README](../README.md) — the high-level design and key decision summary.
+
+**Detailed reference:** [Executive summary](#1-executive-summary) · [High-level architecture](#2-high-level-solution-architecture) · [Architecture decisions](#22-architecture-decision-records) · [Version history](#version-history)
 
 | Document control | Value |
 |---|---|
-| Version | 0.9.7 |
+| Version | 0.9.8 |
 | Date | 27 December 2026 |
 | Status | Architecture under development — Chapters 1–2 reviewed and overview expanded; proposed baseline awaiting approval |
 | Structure | Agreed baseline: 22 chapters and six appendices |
@@ -21,7 +23,7 @@ Public enterprise reference design. It explains how a central platform team supp
 
 This document is intended for architects with an understanding of enterprise applications, security and software delivery, and familiar AWS and DevOps concepts, but does not assume prior knowledge of Amazon Bedrock AgentCore. Chapters introduce the business problem and the purpose of each component before describing the proposed design. Later chapters provide implementation detail, using the same terms and examples throughout.
 
-Start with Chapters 1 and 2 for the business context and overall architecture. The [architecture decision summary](#architecture-decision-summary-baseline-index) in Chapter 22 is an index for experienced readers. Chapters 1–2 introduce the terminology before the reader uses the decision register. A reference to a later chapter identifies where implementation detail belongs, rather than requiring the reader to understand that chapter first.
+Start with the [main platform README](../README.md) for a complete high-level introduction. Use this single SAD as a detailed supporting reference, including Chapters 1 and 2 for the business context and overall architecture. Chapter headings and appendices are sections of this document, not separate deliverables. Full ADRs are maintained in Chapter 22; do not duplicate them in a separate ADR document. The [architecture decision summary](#architecture-decision-summary-baseline-index) in Chapter 22 is an index for experienced readers. Chapters 1–2 introduce the terminology before the reader uses the decision register. A reference to a later chapter identifies where implementation detail belongs, rather than requiring the reader to understand that chapter first.
 
 ## Table of contents
 
@@ -1183,3 +1185,4 @@ Record current AWS documentation, configuration evidence and dated positive and 
 | 0.9.5 | Clarified authentication configuration limits, many-caller reuse, independent inbound/outbound settings, Runtime version alternatives and portal compatibility checks; consolidated recent README security and orchestration improvements. |
 | 0.9.6 | Recorded Gateway sharing as proposed ADR-19 and added the initial sharing strategy, selection criteria and decision-register navigation to the README. |
 | 0.9.7 | Expanded all 19 ADRs with clear context, decisions, rationale, alternatives, consequences and validation requirements; added a linked ADR index. |
+| 0.9.8 | Established the README as primary reading material with a grouped decision/rationale summary; retained the SAD as the single detailed architecture reference, including all full ADRs. |
