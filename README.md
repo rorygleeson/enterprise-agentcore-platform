@@ -2,7 +2,7 @@
 
 An enterprise reference architecture for building and governing AI agents on AWS using Amazon Bedrock AgentCore. A central platform team provides shared infrastructure, security and automation while independent DevOps teams develop and operate their own applications and agents.
 
-**Current baseline:** v0.9.4 · Architecture under development
+**Current baseline:** v0.9.5 · Architecture under development
 
 ## Platform in a nutshell
 
@@ -81,7 +81,9 @@ A script or scheduled job may start at the consumer box. The Gateway is optional
 | Enterprise system / data | Service identity or trusted delegated user identity | The business system enforces record and operation permissions. |
 | Amazon Bedrock model | AWS IAM/SigV4 using the approved execution role | IAM controls model invocation; guardrails are separate safety controls. |
 
-**Key distinction — supported options versus configured options.** AWS supports more than one authentication method overall, but a single Runtime or Gateway cannot accept IAM and JWT as simultaneous native inbound authorisers. The platform selects a supported inbound mode during provisioning. Gateway outbound credentials are independent and selected for each target. For example, an IAM-authenticated Gateway can invoke a Lambda using its service role and an external MCP server using OAuth, subject to approved compatibility.
+**Key design constraint: one inbound authentication mode does not mean one caller.** AWS supports IAM/SigV4 and OAuth/JWT overall, but each deployed Runtime configuration accepts one of these modes, not both simultaneously. One IAM-authenticated Runtime can serve many separately authorised IAM roles, including callers in other AWS accounts. One JWT-authenticated Runtime can serve multiple compatible authorised consumers. Likewise, each AgentCore Gateway has one configured inbound authoriser, but can serve many compatible authorised callers. Gateway outbound authentication is configured separately for each target: an IAM-facing Gateway can call a Lambda using its service role and an external MCP server using OAuth, subject to compatibility.
+
+If an IAM consumer and a JWT consumer need the same agent, they cannot both directly use the same native inbound configuration. Evaluate separately versioned Runtime configurations and named endpoints (AWS documents different Runtime versions with different inbound modes), separate deployments, or an approved authentication intermediary. Validate the endpoint and policy behaviour before offering any mixed-mode pattern. The portal must offer a single-select inbound authentication option and check consumer compatibility before granting access; do not create a separate Runtime or Gateway simply because another compatible caller needs access.
 
 AWS also provides Gateway inbound modes `AUTHENTICATE_ONLY` (confirms IAM identity but delegates authorisation) and `NONE` (no native inbound authentication/authorisation). Neither is an approved default in this design. Emerging outbound mechanisms, such as preview JWT-SVID, are subject to separate validation. API keys identify or authenticate a client in some implementations; they are not proof of an individual user's identity.
 
