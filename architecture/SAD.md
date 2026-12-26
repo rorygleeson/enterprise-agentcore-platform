@@ -6,14 +6,14 @@ Public enterprise reference design. It explains how a central platform team supp
 
 **Main reading material:** [Platform README](../README.md) — the high-level design and key decision summary.
 
-**Detailed reference:** [Executive summary](#1-executive-summary) · [High-level architecture](#2-high-level-solution-architecture) · [Architecture decisions](#22-architecture-decision-records) · [Version history](#version-history)
+**Detailed reference:** [Overview](#1-executive-summary-and-high-level-architecture) · [High-level architecture](#16-high-level-solution-architecture) · [Architecture decisions](#8-architecture-decision-records) · [Version history](#version-history)
 
 | Document control | Value |
 |---|---|
-| Version | 0.9.8 |
+| Version | 0.9.9 |
 | Date | 27 December 2026 |
-| Status | Architecture under development — Chapters 1–2 reviewed and overview expanded; proposed baseline awaiting approval |
-| Structure | Agreed baseline: 22 chapters and six appendices |
+| Status | Architecture under development — high-level overview and ADRs developed; most detailed design sections are placeholders |
+| Structure | Eight chapters and six appendices; README is primary reading material |
 | Architecture owner | Enterprise Architecture (proposed) |
 | Service owner | AI Platform team (proposed) |
 | Audience | Business sponsors, enterprise and solution architects, security, identity, platform engineering, DevOps and operations |
@@ -23,49 +23,20 @@ Public enterprise reference design. It explains how a central platform team supp
 
 This document is intended for architects with an understanding of enterprise applications, security and software delivery, and familiar AWS and DevOps concepts, but does not assume prior knowledge of Amazon Bedrock AgentCore. Chapters introduce the business problem and the purpose of each component before describing the proposed design. Later chapters provide implementation detail, using the same terms and examples throughout.
 
-Start with the [main platform README](../README.md) for a complete high-level introduction. Use this single SAD as a detailed supporting reference, including Chapters 1 and 2 for the business context and overall architecture. Chapter headings and appendices are sections of this document, not separate deliverables. Full ADRs are maintained in Chapter 22; do not duplicate them in a separate ADR document. The [architecture decision summary](#architecture-decision-summary-baseline-index) in Chapter 22 is an index for experienced readers. Chapters 1–2 introduce the terminology before the reader uses the decision register. A reference to a later chapter identifies where implementation detail belongs, rather than requiring the reader to understand that chapter first.
+Start with the [main platform README](../README.md) for a complete high-level introduction. Use this SAD for detailed supporting design. Chapter 1 contains the developed overview; its detailed requirements are still planned. Chapters 2–7 are principally placeholders for further design, and Chapter 8 holds the 19 current ADRs and their rationale. Appendix B contains an initial compatibility checklist; other appendices are planned. The chapter headings are sections of one document, not separate deliverables.
 
 ## Table of contents
 
-### Part I — Business and solution overview
-
-[1. Executive Summary](#1-executive-summary)  
-[2. High-Level Solution Architecture](#2-high-level-solution-architecture)  
-[3. Scope, Requirements and Architecture Principles](#3-scope-requirements-and-architecture-principles)  
-[4. Operating Model and Ownership](#4-operating-model-and-ownership)  
-
-### Part II — Platform foundation
-
-[5. AWS Account and Deployment Architecture](#5-aws-account-and-deployment-architecture)  
-[6. AgentCore Component Architecture](#6-agentcore-component-architecture)  
-[7. Agent and Runtime Architecture](#7-agent-and-runtime-architecture)  
-[8. Enterprise Integration and Reusability (including AWS Agent Registry and dependency tracking)](#8-enterprise-integration-and-reusability)  
-[9. Network Architecture](#9-network-architecture)  
-
-### Part III — Identity, security and governance
-
-[10. Enterprise Identity and Authentication](#10-enterprise-identity-and-authentication)  
-[11. Authorisation Architecture](#11-authorisation-architecture)  
-[12. Security Architecture and Guardrails](#12-security-architecture-and-guardrails)  
-
-### Part IV — Developer experience and automation
-
-[13. Enterprise Developer Portal](#13-enterprise-developer-portal)  
-[14. Declarative Configuration and Manifest Design](#14-declarative-configuration-and-manifest-design)  
-[15. CI/CD and Automated Provisioning](#15-cicd-and-automated-provisioning)  
-
-### Part V — Operational architecture
-
-[16. Observability and Monitoring](#16-observability-and-monitoring)  
-[17. Resilience and Disaster Recovery](#17-resilience-and-disaster-recovery)  
-[18. Agent Quality and Lifecycle Management](#18-agent-quality-and-lifecycle-management)  
-[19. FinOps and Cost Management](#19-finops-and-cost-management)  
-
-### Part VI — Reference solutions and delivery
-
-[20. Enterprise Reference Architecture Patterns](#20-enterprise-reference-architecture-patterns)  
-[21. Implementation Roadmap](#21-implementation-roadmap)  
-[22. Architecture Decision Records](#22-architecture-decision-records)  
+| Chapter | Scope | Status |
+|---|---|---|
+| [1. Executive Summary and High-Level Architecture](#1-executive-summary-and-high-level-architecture) | Purpose, requirements and high-level architecture | Overview drafted; requirements planned |
+| [2. Operating Model and Ownership](#2-operating-model-and-ownership) | Team ownership and responsibilities | Planned |
+| [3. AWS Platform Architecture](#3-aws-platform-architecture) | Accounts, AgentCore, Registry, tools, networking | Planned |
+| [4. Identity, Security and Governance](#4-identity-security-and-governance) | Identity, access, Cedar and guardrails | Planned |
+| [5. Developer Experience and Provisioning](#5-developer-experience-and-provisioning) | Portal, manifests, CI/CD | Planned |
+| [6. Operations and Cost Management](#6-operations-and-cost-management) | Telemetry, resilience, quality and FinOps | Planned |
+| [7. Reference Patterns and Implementation Roadmap](#7-reference-patterns-and-implementation-roadmap) | Reference solutions and delivery plan | Planned |
+| [8. Architecture Decision Records](#8-architecture-decision-records) | 19 decision records and rationale | Decision records drafted |
 
 ### Appendix index
 
@@ -78,9 +49,7 @@ Start with the [main platform README](../README.md) for a complete high-level in
 
 ---
 
-# Part I — Business and solution overview
-
-## 1. Executive Summary
+## 1. Executive Summary and High-Level Architecture
 
 ### 1.1 Purpose of the platform
 
@@ -124,7 +93,7 @@ The following is the complete high-level lifecycle. It is deliberately presented
 
 **What makes this enterprise-grade.** Entra groups and app roles govern human entitlements; IAM roles or approved JWT authentication govern application-to-agent invocation; agent execution identities, Cedar policies where applicable and downstream services govern tools and records. Individual access changes follow identity governance or reviewed, time-limited exceptions rather than requiring an agent rebuild. Model safety controls, evaluation, monitoring and cost attribution are mandatory standards. Application and agent teams remain accountable for their software; the platform team owns the shared provisioning and security configuration; identity, security and data owners govern their respective controls. The controls must be tested, not merely provisioned.
 
-Chapter 2 explains the architecture and workflows in detail. Chapters 3–22 then develop requirements, ownership, AWS topology, integrations, identity, security, delivery and operational design.
+Section 1.6 explains the architecture and workflows. Section 1.7 and Chapters 2–7 will develop the detailed requirements, ownership, AWS topology, integrations, identity, security, delivery and operational design. Chapter 8 records the rationale for current decisions.
 
 ### 1.2 Business drivers
 
@@ -152,7 +121,7 @@ An approved configuration template is a platform-maintained combination of AWS s
 
 #### How a team uses the platform
 
-The proposed solution separates a centrally governed **control plane** from the **execution plane** that processes business requests. The control plane provides the developer portal, approved configuration templates, catalogues, version-controlled manifests, pull-request approval, automated provisioning, policy validation and operational governance. The execution plane comprises team-owned applications, AgentCore Runtimes, agents, Gateways, tools, models and enterprise services. Chapter 2 establishes the high-level architecture and illustrates these two planes and their interactions.
+The proposed solution separates a centrally governed **control plane** from the **execution plane** that processes business requests. The control plane provides the developer portal, approved configuration templates, catalogues, version-controlled manifests, pull-request approval, automated provisioning, policy validation and operational governance. The execution plane comprises team-owned applications, AgentCore Runtimes, agents, Gateways, tools, models and enterprise services. Section 1.6 establishes the high-level architecture and illustrates these two planes and their interactions.
 
 AWS Agent Registry is a core component of the proposed platform. It provides a searchable inventory of agents, Model Context Protocol (MCP) servers that expose tools, skills and related integration metadata, so teams can discover an existing capability before requesting a new deployment. The developer portal uses Registry information alongside approved application and agent manifests to show ownership, dependencies and access status. Discovery does not grant invocation permissions; these are managed separately through provisioning and enforced at the appropriate AWS resource and application boundaries.
 
@@ -162,7 +131,7 @@ Application delivery teams retain ownership of their application infrastructure,
 
 #### How teams start simply and retain ownership
 
-The portal offers three deployment patterns: a configuration-based AWS managed AgentCore harness (proposed default for suitable and validated use cases), a platform-maintained standard Strands template and custom agent code. In every case the delivery team has its own version-controlled agent repository, with a platform-approved release pathway. The developer can begin with a system prompt, model, selected approved tools and skills, then evolve those instructions or migrate to custom code without losing ownership of the agent. The platform does not give the model access to every available tool merely because it appears in the Registry or is exposed by an MCP server. See [Section 2.4.1](#241-configuration-based-and-custom-agent-deployment-patterns).
+The portal offers three deployment patterns: a configuration-based AWS managed AgentCore harness (proposed default for suitable and validated use cases), a platform-maintained standard Strands template and custom agent code. In every case the delivery team has its own version-controlled agent repository, with a platform-approved release pathway. The developer can begin with a system prompt, model, selected approved tools and skills, then evolve those instructions or migrate to custom code without losing ownership of the agent. The platform does not give the model access to every available tool merely because it appears in the Registry or is exposed by an MCP server. See [Section 1.6.4.1](#1641-configuration-based-and-custom-agent-deployment-patterns).
 
 #### Where agents run and how they are reused
 
@@ -178,7 +147,7 @@ For example, an Entra group can identify Network Operations users who are entitl
 
 Microsoft Entra ID is the working enterprise identity-provider assumption. Entra security groups and application roles provide governed mechanisms for developer portal access, approval responsibilities and business application entitlements. Group membership alone does not grant unrestricted access to all agents, tools or data. Application-to-agent permissions, agent-to-tool permissions and downstream business authorisation are separate controls. For IAM-based application invocation, delivery teams retain their existing workload IAM roles and manage their identity-based permissions; the platform governs Runtime and endpoint resource-based policies, and also governs approved JSON Web Token (JWT) authoriser settings and applicable resource policy conditions for token-based access. OAuth-based and delegated-user patterns are supported through approved authentication and authorisation configurations, subject to technical compatibility and validation. Trusted user identity must be preserved where individual authorisation or audit requires it.
 
-**Important AWS design constraint.** A single deployed Runtime configuration uses either IAM/SigV4 or OAuth/JWT for native inbound calls, not both simultaneously. A Gateway similarly has one configured inbound authoriser. This does not limit either resource to one consumer: many approved callers can share the resource using the selected compatible mode. Runtime inbound authentication, Gateway inbound authentication and outbound target credentials are independent choices. The portal must therefore check authentication compatibility as well as authorisation when a team requests reuse. Section 2.5.1 explains the implications and alternatives.
+**Important AWS design constraint.** A single deployed Runtime configuration uses either IAM/SigV4 or OAuth/JWT for native inbound calls, not both simultaneously. A Gateway similarly has one configured inbound authoriser. This does not limit either resource to one consumer: many approved callers can share the resource using the selected compatible mode. Runtime inbound authentication, Gateway inbound authentication and outbound target credentials are independent choices. The portal must therefore check authentication compatibility as well as authorisation when a team requests reuse. Section 1.6.5.1 explains the implications and alternatives.
 
 #### How the platform is operated
 
@@ -186,7 +155,7 @@ Operating an agent also requires knowing whether it is performing correctly and 
 
 The platform applies mandatory security, observability and evaluation standards. Amazon Bedrock Guardrails must be applied through a supported model or application integration; provisioning a guardrail resource alone does not enforce it on every agent call. The mandatory standards include least privilege, appropriate policy enforcement, AI guardrails, sensitive-data handling, trace correlation, operational alarms and consumption attribution. Downstream service owners remain authoritative for business operations and data access. Native AWS capabilities are used where suitable; the portal, manifest validation and translation into IaC, approval workflows, access policy updates and cost allocation are platform capabilities that must be engineered.
 
-The logical control plane is centralised; the physical placement of Runtimes, Gateways and supporting resources is not predetermined. Account topology, network connectivity and environment isolation will be established in Chapters 5 and 9 based on security boundaries, service constraints, operational ownership, resilience and business requirements.
+The logical control plane is centralised; the physical placement of Runtimes, Gateways and supporting resources is not predetermined. Account topology, network connectivity and environment isolation will be established in Sections 3.1 and 3.5 based on security boundaries, service constraints, operational ownership, resilience and business requirements.
 
 ### 1.4 Business benefits
 
@@ -205,7 +174,7 @@ These are expected outcomes, not measured benefits. Quantified savings, service-
 
 ### 1.5 Target outcomes
 
-The target outcomes translate the business drivers into observable results. A successful deployment alone is not sufficient: the platform must also demonstrate that unapproved requests fail, that teams can release independently and that operations staff can diagnose and recover from problems. The following table identifies the evidence expected, before Chapter 3 establishes detailed requirements.
+The target outcomes translate the business drivers into observable results. A successful deployment alone is not sufficient: the platform must also demonstrate that unapproved requests fail, that teams can release independently and that operations staff can diagnose and recover from problems. The following table identifies the evidence expected, before Section 1.7 establishes detailed requirements.
 
 | Outcome | Evidence of achievement |
 |---|---|
@@ -217,17 +186,17 @@ The target outcomes translate the business drivers into observable results. A su
 | Cost accountability | Usage can be associated with the owning or consuming application and cost centre; derived allocations are distinguished from native billing records. |
 | Recoverability and lifecycle control | Approved rollback, access revocation, incident containment and retirement procedures are tested and recorded. |
 
-The initial implementation should establish a first supported end-to-end deployment pattern (golden path), proving the developer experience, automated provisioning, identity controls, agent execution, integration and monitoring and audit records before adding more integration patterns. Chapter 21 defines the delivery sequence and acceptance criteria; Chapter 3 defines the detailed requirements and measurable success criteria.
+The initial implementation should establish a first supported end-to-end deployment pattern (golden path), proving the developer experience, automated provisioning, identity controls, agent execution, integration and monitoring and audit records before adding more integration patterns. Section 7.2 defines the delivery sequence and acceptance criteria; Section 1.7 defines the detailed requirements and measurable success criteria.
 
 ---
 
-## 2. High-Level Solution Architecture
+### 1.6 High-Level Solution Architecture
 
-Chapter 1 established why an enterprise needs a common agent platform. This chapter explains how its major parts fit together. It begins with the business application and agent, then introduces the management and delivery mechanisms that make them available to teams. It introduces the major physical account and Gateway options without prematurely selecting them. Detailed account placement and authentication configurations depend on the requirements and trade-offs covered later.
+The preceding executive summary established why an enterprise needs a common agent platform. This section explains how its major parts fit together. It begins with the business application and agent, then introduces the management and delivery mechanisms that make them available to teams. It introduces the major physical account and Gateway options without prematurely selecting them. Detailed account placement and authentication configurations depend on the requirements and trade-offs covered later.
 
 **Running example.** Network Operations develops a web application that helps staff investigate service outages. A staff member asks a question; the application sends it to an agent; the agent obtains network status from an approved enterprise service and returns a useful response. Another team, such as Customer Service, may later consume the same reporting or incident capability. The platform makes the sharing controlled rather than requiring a duplicate agent or unrestricted access.
 
-### 2.1 Overall enterprise architecture
+#### 1.6.1 Overall enterprise architecture
 
 The following building blocks are sufficient to understand the overall design:
 
@@ -239,19 +208,19 @@ The following building blocks are sufficient to understand the overall design:
 
 The AWS Agent Registry is the searchable catalogue of reusable capabilities. For example, a Customer Service developer can find a Reporting agent maintained by Network Operations, then request permission to invoke it through the portal. The Registry is not an invocation proxy or a replacement for IAM.
 
-Figure 2-1 introduces these components through separate setup and use paths. Read the developer and approval path as a design-time workflow; read the application, Runtime and integration path as a live business request. The paths have different purposes and do not imply that the portal is involved in each user request.
+Figure 1-1 introduces these components through separate setup and use paths. Read the developer and approval path as a design-time workflow; read the application, Runtime and integration path as a live business request. The paths have different purposes and do not imply that the portal is involved in each user request.
 
 The platform provides a common control plane for independent delivery teams and a governed execution plane for AI workloads. The logical architecture accommodates existing enterprise applications as well as newly developed AI products. Applications may consume multiple agents; an agent may serve multiple approved applications. Neither relationship implies shared source repositories, shared deployment ownership or unrestricted access.
 
-![Figure 2-1 — Logical overview; no AWS account, VPC or Region placement is implied](diagrams/2-1-overview.svg)
+![Figure 1-1 — Logical overview; no AWS account, VPC or Region placement is implied](diagrams/2-1-overview.svg)
 
-*Figure 2-1. Logical overview; no AWS account, VPC or Region placement is implied.*
+*Figure 1-1. Logical overview; no AWS account, VPC or Region placement is implied.*
 
-Figure 2-2 expands the overview into the shared platform, team-owned applications and independently hosted agents. Entra ID is a shared identity dependency rather than a request-processing proxy. The control plane provisions resources and permissions; the execution path bypasses the portal. The agent software inside Runtime (managed harness or custom code) orchestrates the request. It sends requests to the approved model, receives model output, invokes authorised tools when needed, and passes tool results back to the model until a response is ready or an execution limit is reached. Model calls and Gateway tool calls are separate dependencies originating from the agent, not a sequential network path from Bedrock to Gateway. Results return to the agent; the portal and provisioning pipeline are not involved in live requests.
+Figure 1-2 expands the overview into the shared platform, team-owned applications and independently hosted agents. Entra ID is a shared identity dependency rather than a request-processing proxy. The control plane provisions resources and permissions; the execution path bypasses the portal. The agent software inside Runtime (managed harness or custom code) orchestrates the request. It sends requests to the approved model, receives model output, invokes authorised tools when needed, and passes tool results back to the model until a response is ready or an execution limit is reached. Model calls and Gateway tool calls are separate dependencies originating from the agent, not a sequential network path from Bedrock to Gateway. Results return to the agent; the portal and provisioning pipeline are not involved in live requests.
 
-![Figure 2-2 — Integrated logical architecture](diagrams/2-2-integrated.svg)
+![Figure 1-2 — Integrated logical architecture](diagrams/2-2-integrated.svg)
 
-*Figure 2-2. Logical architecture for multiple DevOps teams; physical account, Region and network placement remain open.*
+*Figure 1-2. Logical architecture for multiple DevOps teams; physical account, Region and network placement remain open.*
 
 Identity is shown as a common dependency because people need to authenticate both when administering the platform and when using business applications. A security group is a governed collection of identities; an application role represents an entitlement defined for an application. For instance, an AI Platform Developers group may allow a developer to submit requests, whereas a Network Operations Users group may allow a staff member to sign into the outage application. These are separate permissions, and the actual group identifiers and mappings are established later.
 
@@ -259,7 +228,7 @@ Microsoft Entra ID is the working enterprise identity-provider assumption. Devel
 
 The platform supports independent DevOps teams through a centrally maintained provisioning mechanism rather than a centrally operated application delivery service. A consuming application is optional; where one exists, its hosting technology remains outside the platform contract. The platform registers or recognises the approved calling identity and its accountable owner, not the consumer's compute architecture. The application boxes in the diagrams represent a typical consumer, not required infrastructure.
 
-### 2.2 Control plane and execution plane
+#### 1.6.2 Control plane and execution plane
 
 The simplest distinction is between changing a service and using it. If a developer requests that the Network Operations agent be allowed to access a new tool, the control plane validates and applies the approved change. If a network engineer asks the agent for current status, the execution plane processes that request using the already configured permissions.
 
@@ -274,11 +243,11 @@ For clarity, the two planes contain several responsibility areas. Developer expe
 | Integration | Gateway, registered tools, target credentials and enterprise APIs | Platform and respective integration owners |
 | Security and operations | Security baseline, telemetry, evaluation standards, cost allocation and emergency controls | Platform with security, operations and delivery teams |
 
-![Figure 2-3 — Platform and delivery team ownership](diagrams/2-2-ownership.svg)
+![Figure 1-3 — Platform and delivery team ownership](diagrams/2-2-ownership.svg)
 
-*Figure 2-3. Platform and delivery team ownership.*
+*Figure 1-3. Platform and delivery team ownership.*
 
-**High-level ownership baseline.** Distinguish ownership of AWS resource configuration from ownership of code and business permissions. One DevOps team can perform both application and agent roles. Chapter 4 will detail approval responsibilities, escalation, incidents and separation of duties.
+**High-level ownership baseline.** Distinguish ownership of AWS resource configuration from ownership of code and business permissions. One DevOps team can perform both application and agent roles. Section 2.1 will detail approval responsibilities, escalation, incidents and separation of duties.
 
 | Responsibility | Primary owner |
 |---|---|
@@ -298,31 +267,31 @@ For clarity, the two planes contain several responsibility areas. Developer expe
 
 This allocation is a proposed baseline, not an organisational approval.
 
-The platform control plane applies approved infrastructure and permission changes; it is not a mandatory intermediary on every inference request. Once an approved service is available, callers invoke its published endpoint through the configured authentication and access controls. A portal or provisioning pipeline outage must not inherently prevent existing workloads from serving requests. Dependencies introduced by shared identity, network, policy or integration services are assessed in Chapter 17.
+The platform control plane applies approved infrastructure and permission changes; it is not a mandatory intermediary on every inference request. Once an approved service is available, callers invoke its published endpoint through the configured authentication and access controls. A portal or provisioning pipeline outage must not inherently prevent existing workloads from serving requests. Dependencies introduced by shared identity, network, policy or integration services are assessed in Section 6.2.
 
-![Figure 2-4 — Control plane configuration flow](diagrams/2-3-control-plane.svg)
+![Figure 1-4 — Control plane configuration flow](diagrams/2-3-control-plane.svg)
 
-*Figure 2-4. Control plane configuration flow.*
+*Figure 1-4. Control plane configuration flow.*
 
-![Figure 2-5 — Execution plane request dependencies](diagrams/2-4-execution-plane.svg)
+![Figure 1-5 — Execution plane request dependencies](diagrams/2-4-execution-plane.svg)
 
-*Figure 2-5. Execution plane request dependencies.*
+*Figure 1-5. Execution plane request dependencies.*
 
 The deployment boundary also deserves explicit context. A deployment package is the set of software and dependencies released together. Putting three Strands (a Python agent development framework) agent objects in one package does not create three separate AWS resources. They may run together and call one another locally, but the package is released as a unit. Conversely, if a Reporting agent has its own Runtime, another team can be granted access to that Runtime without gaining access to unrelated agent software.
 
 This is why ownership of the Runtime and ownership of an agent's software must be considered together. Independent teams can consume one another's agents without independently deploying packages into the same Runtime.
 
-An independently deployed agent normally has a dedicated Runtime, one accountable delivery team and a controlled release lifecycle. Related agents can share a Runtime if they share ownership, permissions and deployment cadence. In that case, the Runtime remains the AWS deployment boundary and the individual software agents require custom routing and authorisation if exposed separately. Chapter 7 defines the selection criteria.
+An independently deployed agent normally has a dedicated Runtime, one accountable delivery team and a controlled release lifecycle. Related agents can share a Runtime if they share ownership, permissions and deployment cadence. In that case, the Runtime remains the AWS deployment boundary and the individual software agents require custom routing and authorisation if exposed separately. Section 3.3 defines the selection criteria.
 
-![Figure 2-6 — Shared and dedicated Runtime deployment boundaries](diagrams/2-5-runtime-patterns.svg)
+![Figure 1-6 — Shared and dedicated Runtime deployment boundaries](diagrams/2-5-runtime-patterns.svg)
 
-*Figure 2-6. Shared and dedicated Runtime deployment boundaries.*
+*Figure 1-6. Shared and dedicated Runtime deployment boundaries.*
 
-### 2.3 Major platform components
+#### 1.6.3 Major platform components
 
 The preceding sections introduced the building blocks and their relationships. The table below now maps them to the actual platform capabilities and indicates which are AWS services and which must be implemented by the enterprise. A managed service reduces responsibility for underlying infrastructure; it does not remove responsibility for configuring access, testing application behaviour or supporting the service.
 
-Infrastructure as Code (IaC) means defining infrastructure in version-controlled code or configuration so that changes can be applied consistently. OpenTelemetry is a standard for collecting application logs, metrics and traces; AWS Distro for OpenTelemetry (ADOT) provides instrumentation and export components, while Amazon CloudWatch receives and analyses telemetry. AgentCore Identity supports workload identities and outbound credential management. Policy in Amazon Bedrock AgentCore uses Cedar policies and a policy engine associated with a Gateway to authorise supported tool requests independently of the agent code. Detailed capabilities and constraints are explained in Chapters 6, 10, 11 and 16.
+Infrastructure as Code (IaC) means defining infrastructure in version-controlled code or configuration so that changes can be applied consistently. OpenTelemetry is a standard for collecting application logs, metrics and traces; AWS Distro for OpenTelemetry (ADOT) provides instrumentation and export components, while Amazon CloudWatch receives and analyses telemetry. AgentCore Identity supports workload identities and outbound credential management. Policy in Amazon Bedrock AgentCore uses Cedar policies and a policy engine associated with a Gateway to authorise supported tool requests independently of the agent code. Detailed capabilities and constraints are explained in Sections 3.2, 4.1, 4.2 and 6.1.
 
 Memory refers to agent context retained for a session or longer, subject to configuration. A catalogue is the inventory through which teams find approved reusable capabilities, rather than a grant of permission to use them. Skills package instructions and supporting resources for agents; they are not separately hosted intelligent services.
 
@@ -344,19 +313,19 @@ Memory refers to agent context retained for a session or longer, subject to conf
 | CloudWatch and OpenTelemetry | Collect service metrics, logs and distributed traces from instrumented code | Shared platform configuration and team instrumentation |
 | Enterprise APIs and data | Execute authorised business operations and enforce data entitlements | Downstream service owners |
 
-This is a capability map, not a bill of materials requiring every service for every deployment. Chapter 6 describes native AgentCore capabilities; Chapters 8–12 establish supported integrations, identity and security configurations. Availability, preview status, target compatibility and Region constraints are validated before a configuration template is approved.
+This is a capability map, not a bill of materials requiring every service for every deployment. Section 3.2 describes native AgentCore capabilities; Sections 3.4, 3.5, 4.1, 4.2 and 4.3 establish supported integrations, identity and security configurations. Availability, preview status, target compatibility and Region constraints are validated before a configuration template is approved.
 
-#### 2.3.1 AWS account placement — architecture options
+##### 1.6.3.1 AWS account placement — architecture options
 
 An AWS account is a security, billing and resource administration boundary. A central AI Platform team can operate a single portal and provisioning pipeline without placing every agent in the same AWS account. The account strategy determines where AWS resources run; it does not determine whether application teams can share agents or whether the platform team owns the common standards.
 
-For example, Network Operations and Customer Service may retain their own application accounts while consuming a Reporting agent deployed in an AI workload account. An approved application IAM role and the corresponding AgentCore Runtime and endpoint resource policies establish cross-account access for IAM-authenticated invocations. In a federated deployment, the same pattern can connect approved agents across workload accounts. JWT-based access has different authentication and policy requirements, described in Chapters 10 and 11. The platform pipeline requires explicitly trusted deployment roles in whichever accounts it manages.
+For example, Network Operations and Customer Service may retain their own application accounts while consuming a Reporting agent deployed in an AI workload account. An approved application IAM role and the corresponding AgentCore Runtime and endpoint resource policies establish cross-account access for IAM-authenticated invocations. In a federated deployment, the same pattern can connect approved agents across workload accounts. JWT-based access has different authentication and policy requirements, described in Sections 4.1 and 4.2. The platform pipeline requires explicitly trusted deployment roles in whichever accounts it manages.
 
 The following comparison uses the same three example agents (Network, Finance and Customer), the same central Platform account, and the same two illustrative Gateway authentication configurations (IAM and JWT). Only the placement of Runtimes and Gateways changes. Each diagram uses identical component labels, colours and layout conventions.
 
-![Figure 2-7 — Centralised, federated and hybrid account placement](diagrams/2-6a-account-options.svg)
+![Figure 1-7 — Centralised, federated and hybrid account placement](diagrams/2-6a-account-options.svg)
 
-*Figure 2-7. Three directly comparable account placement options for one environment. Dashed arrows represent platform provisioning, not live agent traffic. Runtime and Gateway boxes show resource placement, not an assertion that every Runtime invokes every Gateway. Application AWS accounts are omitted for clarity.*
+*Figure 1-7. Three directly comparable account placement options for one environment. Dashed arrows represent platform provisioning, not live agent traffic. Runtime and Gateway boxes show resource placement, not an assertion that every Runtime invokes every Gateway. Application AWS accounts are omitted for clarity.*
 
 **Option A — Centralised.** Network, Finance and Customer Runtimes reside in one central AI workload account, together with shared IAM and JWT Gateways. The central Platform account contains the developer portal and provisioning pipeline. This is the simplest of the three examples to administer, but workload quotas and account-level incident exposure are shared.
 
@@ -375,7 +344,7 @@ The following comparison uses the same three example agents (Network, Finance an
 
 The illustrated AWS account totals are two, four and three respectively (one platform account plus one, three or two AI workload accounts). Existing application accounts and other enterprise accounts are excluded. The examples represent one environment.
 
-These are illustrative quantities, not AWS requirements. The portal and pipeline are counted once in each alternative for comparison; they may serve multiple environments. Each example assumes that both IAM and JWT Gateway configurations are needed in every illustrated AI workload account. Actual Gateway counts depend on supported authentication methods, target credentials, trust boundaries, networking and operational requirements. A Runtime's inbound authentication configuration is a separate decision from Gateway authentication. Section 2.3.2 explains Gateway sharing in more detail.
+These are illustrative quantities, not AWS requirements. The portal and pipeline are counted once in each alternative for comparison; they may serve multiple environments. Each example assumes that both IAM and JWT Gateway configurations are needed in every illustrated AI workload account. Actual Gateway counts depend on supported authentication methods, target credentials, trust boundaries, networking and operational requirements. A Runtime's inbound authentication configuration is a separate decision from Gateway authentication. Section 1.6.3.2 explains Gateway sharing in more detail.
 
 | Option | Advantages | Trade-offs |
 |---|---|---|
@@ -387,17 +356,17 @@ A single central account for all production, development and platform administra
 
 **Design lesson — business separation.** An organisation may choose a separate AI workload account for each line of business to facilitate future divestment or restructuring, even if a shared account would be technically simpler. Weigh the additional integration and operational overhead against the ability to separate business units. This is an illustrative trade-off, not a claim about any particular organisation.
 
-**Proposed starting direction (not yet locked):** retain one logically central control plane and evaluate shared AI workload accounts per environment as the simplest initial topology for compatible business units. Permit dedicated business-unit accounts where justified, preserving the hybrid option as the platform grows. Confirm the enterprise landing zone, account vending, identity governance, quotas, network constraints and data requirements before selecting a production topology in Chapter 5. AWS also publishes a federated reference architecture using centrally managed controls and independently owned workstream deployments; this is a valid alternative, not a mandatory AgentCore design. [AWS enterprise AgentCore platform reference architecture](https://aws.amazon.com/blogs/machine-learning/building-an-agentic-ai-platform-on-amazon-bedrock-agentcore/).
+**Proposed starting direction (not yet locked):** retain one logically central control plane and evaluate shared AI workload accounts per environment as the simplest initial topology for compatible business units. Permit dedicated business-unit accounts where justified, preserving the hybrid option as the platform grows. Confirm the enterprise landing zone, account vending, identity governance, quotas, network constraints and data requirements before selecting a production topology in Section 3.1. AWS also publishes a federated reference architecture using centrally managed controls and independently owned workstream deployments; this is a valid alternative, not a mandatory AgentCore design. [AWS enterprise AgentCore platform reference architecture](https://aws.amazon.com/blogs/machine-learning/building-an-agentic-ai-platform-on-amazon-bedrock-agentcore/).
 
-#### 2.3.2 AgentCore Gateway — sharing and isolation strategy
+##### 1.6.3.2 AgentCore Gateway — sharing and isolation strategy
 
 A Gateway is a managed integration resource, not an agent hosting environment. It exposes supported targets through a configured endpoint; agents may discover and call tools through that endpoint. Several independently deployed Runtimes can consume the same Gateway, and a Gateway can expose multiple compatible targets. There is no requirement for a Gateway per agent, application or DevOps team.
 
 There are two independent identity decisions. Inbound authorisation determines which caller can access the Gateway. Outbound authorisation determines which credentials the Gateway uses for each target, subject to AWS support for that target type. For instance, two agent Runtimes could use IAM to invoke the same Gateway, while one target uses the Gateway service role to invoke Lambda and another uses OAuth to access an enterprise API. Sharing a Gateway must not grant every caller access to every configured tool.
 
-![Figure 2-8 — Shared and dedicated Gateway options](diagrams/2-7a-gateway-options.svg)
+![Figure 1-8 — Shared and dedicated Gateway options](diagrams/2-7a-gateway-options.svg)
 
-*Figure 2-8. Shared Gateways can serve several Runtimes; dedicated Gateways separate permissions, targets and failure exposure. The illustration shows tool-facing Gateways, not a mandatory ingress proxy for all agent traffic.*
+*Figure 1-8. Shared Gateways can serve several Runtimes; dedicated Gateways separate permissions, targets and failure exposure. The illustration shows tool-facing Gateways, not a mandatory ingress proxy for all agent traffic.*
 
 | Option | Example | Advantages | Trade-offs |
 |---|---|---|---|
@@ -409,9 +378,9 @@ There are two independent identity decisions. Inbound authorisation determines w
 
 **Proposed starting direction (not yet locked): share by default only within a compatible security and operational boundary.** Begin with a small number of tool-facing Gateways per environment. Where both inbound authentication patterns are required, use separate IAM and JWT Gateways rather than attempting to combine them on one resource. A separate Gateway is justified when tool sensitivity, target credentials, trust boundaries, protocol, networking, operational ownership, capacity or availability requirements differ materially. The initial golden path needs only the Gateway required by its selected authentication pattern; do not provision an unused JWT or IAM Gateway in advance. For the proposed IAM-first golden path, begin with one shared IAM Gateway per environment and compatible boundary. Add a JWT Gateway when required. One or two Gateways is an illustrative starting topology, not a maximum count across the enterprise; see [ADR-19](#adr-19--share-gateways-within-compatible-boundaries-proposed).
 
-For shared Gateways, configure least-privilege execution roles, target-specific credentials and caller-specific tool restrictions using supported controls such as Policy in AgentCore. Verify both allowed and denied tool calls and prevent direct target invocation from bypassing the intended controls. Restrict what tools are discoverable where appropriate. Monitor the number of targets and requests against service quotas; a shared Gateway can be a common dependency during throttling or configuration incidents. Do not assume fewer Gateways necessarily mean lower total costs: compare actual requests, policy evaluations, integration duplication, networking and operations. Chapter 8 will establish the Gateway selection criteria, Chapter 11 the authorisation design, and Chapters 17 and 19 the resilience and cost trade-offs. [AWS AgentCore quotas](https://docs.aws.amazon.com/bedrock-agentcore/latest/devguide/bedrock-agentcore-limits.html).
+For shared Gateways, configure least-privilege execution roles, target-specific credentials and caller-specific tool restrictions using supported controls such as Policy in AgentCore. Verify both allowed and denied tool calls and prevent direct target invocation from bypassing the intended controls. Restrict what tools are discoverable where appropriate. Monitor the number of targets and requests against service quotas; a shared Gateway can be a common dependency during throttling or configuration incidents. Do not assume fewer Gateways necessarily mean lower total costs: compare actual requests, policy evaluations, integration duplication, networking and operations. Section 3.4 will establish the Gateway selection criteria, Section 4.2 the authorisation design, and Sections 6.2 and 6.4 the resilience and cost trade-offs. [AWS AgentCore quotas](https://docs.aws.amazon.com/bedrock-agentcore/latest/devguide/bedrock-agentcore-limits.html).
 
-#### 2.3.3 AWS Agent Registry — discovery, access inventory and dependencies
+##### 1.6.3.3 AWS Agent Registry — discovery, access inventory and dependencies
 
 As the platform grows, teams must answer three different questions: what AI capabilities exist, which applications are approved to use each capability, and which applications actually invoke it. Without a common inventory, teams may duplicate agents or retire a shared agent without identifying its consumers.
 
@@ -419,9 +388,9 @@ AWS Agent Registry provides searchable records for agents, MCP servers, skills a
 
 For example, Network Operations publishes its Reporting agent with owner, environment and supported version. Customer Service and Finance discover it and request access. The platform pipeline validates requests, applies resource-side permissions and records the outcome. Each application team owns caller-side permissions. The portal shows approved consumers and distinguishes approved configuration, successfully applied platform permissions, verified end-to-end access and observed usage.
 
-![Figure 2-9 — Registry, configuration and access enforcement](diagrams/2-9-registry.svg)
+![Figure 1-9 — Registry, configuration and access enforcement](diagrams/2-9-registry.svg)
 
-*Figure 2-9. Registry supports discovery; GitHub records approved configuration; AWS permissions enforce access. The portal presents a combined inventory. Arrows show information and configuration flows rather than live invocation.*
+*Figure 1-9. Registry supports discovery; GitHub records approved configuration; AWS permissions enforce access. The portal presents a combined inventory. Arrows show information and configuration flows rather than live invocation.*
 
 | Information | Proposed authoritative source |
 |---|---|
@@ -433,13 +402,13 @@ For example, Network Operations publishes its Reporting agent with owner, enviro
 
 The platform pipeline updates relevant Registry metadata following successful provisioning, change or revocation. Custom application records or metadata may support queries such as “Which approved applications depend on the Reporting agent?” Native reverse dependency tracking, complete effective-permission calculation and invocation grants must not be assumed. GitHub remains authoritative for desired state. The portal may derive reverse dependencies from manifests and compare with deployed policies; a separate index is justified only if Registry search and manifest-derived views cannot meet requirements.
 
-For centralised, federated and hybrid accounts, prefer a logically central catalogue with approved cross-account discovery. Chapter 5 establishes physical Registry placement, environments and cross-account access. Chapter 8 specifies record schemas, publication, versioning, search, dependency tracking and retirement impact. Chapter 11 defines enforcement and verification; Chapters 13–15 define portal, manifests and automation; Chapters 16 and 18 define observed usage and retirement. Verify visibility, service limits and supported Regions. Do not store credentials or unnecessary personal data in catalogue records.
+For centralised, federated and hybrid accounts, prefer a logically central catalogue with approved cross-account discovery. Section 3.1 establishes physical Registry placement, environments and cross-account access. Section 3.4 specifies record schemas, publication, versioning, search, dependency tracking and retirement impact. Section 4.2 defines enforcement and verification; Sections 5.1, 5.2 and 5.3 define portal, manifests and automation; Sections 6.1 and 6.3 define observed usage and retirement. Verify visibility, service limits and supported Regions. Do not store credentials or unnecessary personal data in catalogue records.
 
 **Native automatic discovery.** AWS Registry supports auto-detection of supported AWS resources within an account or across an AWS Organization. Organisation scope requires trusted access and management account or registered delegated administrator ownership; prefer a delegated administrator. Auto-detection is regional, and only one organisation-scoped registry may have active auto-detection per Region. Design environment separation and publication approval accordingly. Investigate native detection before developing custom discovery automation. Auto-detected records are not proof of approved publication or invocation permissions. Use the current agent-registry API namespace, not the retired preview namespace. See [AWS Registry auto-detection](https://docs.aws.amazon.com/bedrock-agentcore/latest/devguide/registry-auto-detection.html) and [Registry concepts](https://docs.aws.amazon.com/bedrock-agentcore/latest/devguide/registry-concepts.html).
 
-**Architecture direction:** use Registry for discovery and inventory, GitHub for approved configuration, and AWS/application policies for enforcement. Registry availability is not required for every invocation when applications already have approved endpoint configuration.
+**Architecture direction:** use Registry as the central logical discovery and inventory catalogue for agents, MCP servers, tools and skills; GitHub for approved configuration; and AWS/application policies for enforcement. Registry discovery supports IAM or JWT depending on its authorisation configuration. Publication and visibility do not grant permission to call an underlying resource. Registry availability is not required for every invocation when applications already have approved endpoint configuration.
 
-### 2.4 High-level provisioning workflow
+#### 1.6.4 High-level provisioning workflow
 
 Provisioning means creating or configuring the resources and access needed for an approved capability. It should be distinguished from delivering the software that executes within those resources. A Network Operations team may need to request a Runtime for a new diagnostic agent only once, but release improved diagnostic code many times afterwards. A Customer Service team may request permission to consume the existing agent without deploying a new Runtime at all.
 
@@ -456,13 +425,13 @@ The portal searches AWS Agent Registry for reusable capabilities before generati
 | Delivery | Existing application repository and CI/CD | Create or link team-owned GitHub repository; managed configuration or approved software packaging |
 | Outputs | Approved endpoint reference and access status after verification | Repository link, Runtime/harness reference, endpoint, release configuration and ownership metadata as provisioning progresses |
 
-An agent registration is independent of a consumer registration. The portal must allow a team to create an agent without specifying an application and must support a separate access request for a script, automation job, service, another agent or application. Where an approved developer role or group is used for non-production testing, the access process need not treat every individual script as a separately deployed application. The actual form, dropdown values and validation rules belong in Chapters 13 and 14. If a workload calling identity does not yet exist, the request may be registered as pending; invocation access must not be shown as active until that identity and its required permissions are verified.
+An agent registration is independent of a consumer registration. The portal must allow a team to create an agent without specifying an application and must support a separate access request for a script, automation job, service, another agent or application. Where an approved developer role or group is used for non-production testing, the access process need not treat every individual script as a separately deployed application. The actual form, dropdown values and validation rules belong in Sections 5.1 and 5.2. If a workload calling identity does not yet exist, the request may be registered as pending; invocation access must not be shown as active until that identity and its required permissions are verified.
 
-The platform supports three coordinated but distinct workflows: platform infrastructure and access provisioning, agent software delivery, and application software delivery. Figure 2-10 shows their relationship. A change to a frontend does not inherently require a platform infrastructure change; a request for an additional tool does require review of the relevant platform permissions.
+The platform supports three coordinated but distinct workflows: platform infrastructure and access provisioning, agent software delivery, and application software delivery. Figure 1-10 shows their relationship. A change to a frontend does not inherently require a platform infrastructure change; a request for an additional tool does require review of the relevant platform permissions.
 
-![Figure 2-10 — Independent platform provisioning and software delivery lifecycles](diagrams/2-6-delivery.svg)
+![Figure 1-10 — Independent platform provisioning and software delivery lifecycles](diagrams/2-6-delivery.svg)
 
-*Figure 2-10. Independent platform provisioning and software delivery lifecycles.*
+*Figure 1-10. Independent platform provisioning and software delivery lifecycles.*
 
 1. A developer authenticates to the portal using Entra ID. The portal verifies the developer's team membership and allowed provisioning actions.
 2. The developer registers an application, defines a new agent or requests access to an existing agent. The portal generates the relevant application or agent manifest and, where required, a separately reviewable application-to-agent access request.
@@ -472,7 +441,7 @@ The platform supports three coordinated but distinct workflows: platform infrast
 6. The platform updates applicable Registry records and access inventory after successful provisioning; failed or pending changes remain distinguishable from verified access.
 7. For subsequent agent releases, the agent team releases its versioned software or managed-harness configuration through its approved CI/CD mechanism; the application team independently releases its frontend, backend and integration code. Mandatory checks apply to agent software delivery even when no platform infrastructure changes are needed.
 
-#### 2.4.1 Configuration-based and custom agent deployment patterns
+##### 1.6.4.1 Configuration-based and custom agent deployment patterns
 
 Many agents only need a model, system prompt, approved tools and a loop that alternates model calls and tool execution until a response is ready. Teams should not have to implement that loop independently. Evaluate AWS **AgentCore harness** first: it provides a managed Strands-based orchestration loop backed by AgentCore Runtime, configured with a model, instructions, tools, skills, memory and execution limits. It is not the same as a customer-maintained Python template.
 
@@ -504,19 +473,19 @@ network-diagnostic-agent/
 
 For a managed harness, the initial repository need not contain Python code; the platform maps approved configuration to the native harness fields. For a standard Strands template, the repository includes the reusable implementation or consumes a versioned platform-maintained dependency. Changes to prompts, skills and approved behaviour follow the team's protected release pathway; changes to tools, IAM, models or security-sensitive limits must go through the relevant central approval workflow. No credentials are stored in Git.
 
-**Graduating to custom software.** Teams may add their own Python code and request a move to the custom Runtime pattern when the configuration-based agent no longer meets requirements. A managed harness does not provide editable AWS-owned orchestration source code. However, AWS documents an export capability (`agentcore export harness`) that generates editable Strands Python code using the CodeZip build pattern. The platform should offer this as an approved migration workflow, generating a branch or pull request in the agent team's existing repository for review. Export is a starting point, not feature parity: Gateway, Browser and Code Interpreter integrations and some memory and skill configurations require manual work; review `EXPORT_NOTES.md` and verify equivalence. Exported code must pass the same security, evaluation and deployment checks as any other custom agent; the export command must not bypass platform deployment controls. See [AWS — Export harness to code](https://docs.aws.amazon.com/bedrock-agentcore/latest/devguide/harness-export.html). This is a controlled migration, not an assumed in-place conversion: retain the stable logical agent identifier and owned repository, assess whether a new Runtime or invocation endpoint is needed, validate new permissions and memory/session compatibility, test consumers and update Registry records and approved application configuration. Release and cut over only after verification; plan rollback. Chapter 7 specifies selection and migration criteria, Chapters 13–15 specify repository bootstrap and approval/release workflows.
+**Graduating to custom software.** Teams may add their own Python code and request a move to the custom Runtime pattern when the configuration-based agent no longer meets requirements. A managed harness does not provide editable AWS-owned orchestration source code. However, AWS documents an export capability (`agentcore export harness`) that generates editable Strands Python code using the CodeZip build pattern. The platform should offer this as an approved migration workflow, generating a branch or pull request in the agent team's existing repository for review. Export is a starting point, not feature parity: Gateway, Browser and Code Interpreter integrations and some memory and skill configurations require manual work; review `EXPORT_NOTES.md` and verify equivalence. Exported code must pass the same security, evaluation and deployment checks as any other custom agent; the export command must not bypass platform deployment controls. See [AWS — Export harness to code](https://docs.aws.amazon.com/bedrock-agentcore/latest/devguide/harness-export.html). This is a controlled migration, not an assumed in-place conversion: retain the stable logical agent identifier and owned repository, assess whether a new Runtime or invocation endpoint is needed, validate new permissions and memory/session compatibility, test consumers and update Registry records and approved application configuration. Release and cut over only after verification; plan rollback. Section 3.3 specifies selection and migration criteria, Sections 5.1, 5.2 and 5.3 specify repository bootstrap and approval/release workflows.
 
-#### 2.4.2 Initial provisioning and controlled agent software delivery
+##### 1.6.4.2 Initial provisioning and controlled agent software delivery
 
-**The first deployment is different from later updates.** For the code-based pattern, AWS `CreateAgentRuntime` requires an agent artifact; the platform cannot create an empty Runtime and then expect the agent team to independently upload code into it. The proposed sequence is to approve the agent manifest, provision prerequisites such as the approved execution role and artifact storage, build and verify the first artifact through the agent team's pipeline, then create the Runtime and endpoint through the platform-controlled deployment workflow. Publish and enable consumer access only after successful verification and approval. A pre-approved starter artifact could be used in an explicitly isolated non-production template, but is not required or assumed. Chapter 15 will detail coordination between the provisioning and release workflows, including pending status, retries and first release approval. See [CreateAgentRuntime](https://docs.aws.amazon.com/bedrock-agentcore-control/latest/APIReference/API_CreateAgentRuntime.html). For the AWS managed harness, approve and deploy harness configuration instead of building a customer-supplied initial artifact. The managed-harness release pathway is configuration-driven and must preserve the same approvals, verification, ownership and endpoint access controls.
+**The first deployment is different from later updates.** For the code-based pattern, AWS `CreateAgentRuntime` requires an agent artifact; the platform cannot create an empty Runtime and then expect the agent team to independently upload code into it. The proposed sequence is to approve the agent manifest, provision prerequisites such as the approved execution role and artifact storage, build and verify the first artifact through the agent team's pipeline, then create the Runtime and endpoint through the platform-controlled deployment workflow. Publish and enable consumer access only after successful verification and approval. A pre-approved starter artifact could be used in an explicitly isolated non-production template, but is not required or assumed. Section 5.3 will detail coordination between the provisioning and release workflows, including pending status, retries and first release approval. See [CreateAgentRuntime](https://docs.aws.amazon.com/bedrock-agentcore-control/latest/APIReference/API_CreateAgentRuntime.html). For the AWS managed harness, approve and deploy harness configuration instead of building a customer-supplied initial artifact. The managed-harness release pathway is configuration-driven and must preserve the same approvals, verification, ownership and endpoint access controls.
 
 An agent team should release prompt or code changes without requesting a new infrastructure deployment. That does not mean its CI/CD role should have broad permission to change Runtime settings. AWS UpdateAgentRuntime accepts artifact and configuration details, including the execution role; an unconstrained pipeline could change security settings while releasing software.
 
-The proposed design gives the team ownership of repository, build, tests, evaluations and release initiation. An approved platform-controlled workflow validates the immutable artifact, loads approved configuration, invokes the update with a restricted deployment role, verifies the deployment and promotes a named production endpoint. Chapter 15 will decide whether a protected reusable GitHub workflow with constrained OIDC trust or a platform-owned deployment service best provides this boundary. Merely referencing a reusable workflow is not sufficient if the requesting repository can obtain privileged credentials directly.
+The proposed design gives the team ownership of repository, build, tests, evaluations and release initiation. An approved platform-controlled workflow validates the immutable artifact, loads approved configuration, invokes the update with a restricted deployment role, verifies the deployment and promotes a named production endpoint. Section 5.3 will decide whether a protected reusable GitHub workflow with constrained OIDC trust or a platform-owned deployment service best provides this boundary. Merely referencing a reusable workflow is not sufficient if the requesting repository can obtain privileged credentials directly.
 
-![Figure 2-11 — Controlled agent software deployment](diagrams/2-11-release.svg)
+![Figure 1-11 — Controlled agent software deployment](diagrams/2-11-release.svg)
 
-*Figure 2-11. Team-owned build and release initiation; platform-controlled privileged deployment and promotion.*
+*Figure 1-11. Team-owned build and release initiation; platform-controlled privileged deployment and promotion.*
 
 | Packaging option | How software reaches Runtime |
 |---|---|
@@ -527,7 +496,7 @@ ECR is not mandatory for Python agents. Select packaging according to framework,
 
 See [UpdateAgentRuntime API](https://docs.aws.amazon.com/bedrock-agentcore-control/latest/APIReference/API_UpdateAgentRuntime.html), [direct Python deployment](https://docs.aws.amazon.com/bedrock-agentcore/latest/devguide/runtime-get-started-code-deploy-python.html) and [Runtime versioning](https://docs.aws.amazon.com/bedrock-agentcore/latest/devguide/agent-runtime-versioning.html).
 
-#### 2.4.3 Application-to-agent access
+##### 1.6.4.3 Application-to-agent access
 
 For IAM-based access, an IAM role is an AWS identity with permissions that a workload can use. A trust policy defines who or what may assume the role; an identity-based policy defines what that role may do. A resource-based policy is attached to the target resource and describes which principals are permitted to access it. In our design, the application team manages its existing workload role, while the platform manages the resource-side agent access for supported configurations.
 
@@ -535,13 +504,13 @@ For example, a Customer Service application may already run on AWS with its own 
 
 The application team owns its workload IAM role, trust policy and identity-based permissions. For example, it grants `bedrock-agentcore:InvokeAgentRuntime` on both the approved Runtime and endpoint resources. Same-account access must also be restricted at the resource boundary where required; an unconfigured resource policy is not an independent allow-list. The platform validates the caller role ARN and, for cross-account IAM access, adds the corresponding resource-based policies to both the Runtime and Runtime endpoint. Explicit denies and other applicable IAM controls still take precedence. Granting access does not require deploying new agent code. [AWS resource-based policies](https://docs.aws.amazon.com/bedrock-agentcore/latest/devguide/resource-based-policies.html). For a supported cross-account IAM invocation, platform automation manages the required Runtime and Runtime endpoint resource-based policies; the consuming team manages its IAM identity-based policy on its application role. OAuth/JWT-based access uses the configured Runtime JWT authoriser, trusted issuer and applicable audience, client or claim restrictions. Resource-based policies can also constrain JWT requests; AWS requires a wildcard Principal for OAuth policies, with token validation and supported conditions providing the restrictions. This is not a grant to an OAuth client as an IAM role. The platform does not create the application's execution role or infer its hosting technology.
 
-![Figure 2-12 — Applications consuming approved shared and dedicated agents](diagrams/2-7-agent-reuse.svg)
+![Figure 1-12 — Applications consuming approved shared and dedicated agents](diagrams/2-7-agent-reuse.svg)
 
-*Figure 2-12. Applications consuming approved shared and dedicated agents.*
+*Figure 1-12. Applications consuming approved shared and dedicated agents.*
 
 A second access example concerns a person joining Network Operations. The new employee may need membership in an approved Entra group, but that is not a new application or agent. The identity-management process handles the membership request, approval and subsequent removal; the platform policies consume the resulting trusted entitlement where supported. This avoids changing infrastructure for routine staff changes.
 
-Individual user access follows a separate identity-governance lifecycle. Routine group or app-role assignments should not require Runtime redeployment. Exceptional access changes require explicit approval, expiry and revocation controls. Chapters 10 and 11 define these mechanisms, including group membership and token/session expiry; revocation is not assumed to invalidate every issued token immediately.
+Individual user access follows a separate identity-governance lifecycle. Routine group or app-role assignments should not require Runtime redeployment. Exceptional access changes require explicit approval, expiry and revocation controls. Sections 4.1 and 4.2 define these mechanisms, including group membership and token/session expiry; revocation is not assumed to invalidate every issued token immediately.
 
 **Agent handover and direct invocation.** On successful provisioning, the portal presents an integration guide and machine-readable configuration for the agent owner and approved consumers. Publishing these non-secret details does not grant access. The consumer grant is separately recorded and verified. In particular, a non-production developer may use an approved federated AWS session or authorised JWT identity from a workstation; a production scheduled job or external service uses its approved workload identity. Private endpoints require the appropriate private network path. Do not issue permanent access keys or disclose secret credentials as part of handover.
 
@@ -558,7 +527,7 @@ For example, a code-based Reporting agent can be invoked from a Python script wi
 
 The consumer may not have a user interface, but the policy must still identify who or what is allowed to invoke the service. Use accountable consumer registrations and least privilege, with governed developer access where appropriate; validate network reachability, allowed and denied requests, and trace/cost attribution before marking access verified. There is no additional business application, portal proxy or API Gateway required solely because the caller is a script.
 
-#### 2.4.4 Access policy lifecycle
+##### 1.6.4.4 Access policy lifecycle
 
 Routine employee membership changes use enterprise identity governance rather than redeploying a Runtime or adding a Cedar policy for each employee. Exceptional user-specific access, such as temporary access to a restricted incident, may require an explicit entitlement. Use a verified stable subject identifier with issuer/tenant context as appropriate, not a username supplied in a prompt. Enforce expiry, review and removal at the relevant authorisation boundary.
 
@@ -570,21 +539,21 @@ Routine employee membership changes use enterprise identity governance rather th
 | Exceptional individual access | Business/data owner approves scope and expiry; identity/platform workflow applies and revokes at the actual enforcement boundary. |
 | Application or agent retires | Remove obsolete resource and caller permissions, credentials and configuration; reconcile inventory. |
 
-Cedar is a policy language, not a provisioning process. Validate policies against the actual Gateway tool schema, review via PR, test permitted and denied actions and promote after verification. The Gateway policy engine must be in ENFORCE mode and applicable individual policies ACTIVE. LOG_ONLY does not block a request. Test revocation against existing tokens and sessions. Chapter 11 will define policy templates, identity claims, approval, deployment, rollback and audit.
+Cedar is a policy language, not a provisioning process. Validate policies against the actual Gateway tool schema, review via PR, test permitted and denied actions and promote after verification. The Gateway policy engine must be in ENFORCE mode and applicable individual policies ACTIVE. LOG_ONLY does not block a request. Test revocation against existing tokens and sessions. Section 4.2 will define policy templates, identity claims, approval, deployment, rollback and audit.
 
-### 2.5 High-level application invocation flow
+#### 1.6.5 High-level application invocation flow
 
 Once the resources have been provisioned and the software released, the platform is ready to process business requests. Invocation means calling the published service endpoint to execute the deployed software. An AgentCore Runtime endpoint selects a deployed Runtime version. The AWS-managed `DEFAULT` endpoint follows the latest version; named production endpoints should be explicitly promoted to tested versions and invocation permissions should exclude unintended endpoints. Agent CI/CD must not be able to alter platform-managed security settings outside approved changes. [AWS Runtime versioning and endpoints](https://docs.aws.amazon.com/bedrock-agentcore/latest/devguide/agent-runtime-versioning.html). An application invokes the Runtime using its ARN and, where applicable, an endpoint qualifier. An endpoint is not a separate agent implementation.
 
 In the running example, a network engineer opens the application and asks whether a site is experiencing an outage. The application authenticates the engineer and determines whether they may use the application. Its backend invokes the approved agent. The agent uses a model to interpret the question, calls the authorised network-status tool through the configured integration and returns the result. The network API, not the model, determines what data may be returned.
 
-Figure 2-13 shows the security boundaries along this request. Each arrow may represent a distinct authentication and authorisation decision. The diagram is not intended to imply that a single token or IAM identity automatically survives every hop.
+Figure 1-13 shows the security boundaries along this request. Each arrow may represent a distinct authentication and authorisation decision. The diagram is not intended to imply that a single token or IAM identity automatically survives every hop.
 
-![Figure 2-13 — Representative governed execution path, not a mandated token-exchange sequence; alternatives are developed in Chapter 20](diagrams/2-8-security.svg)
+![Figure 1-13 — Representative governed execution path, not a mandated token-exchange sequence; alternatives are developed in Section 7.1](diagrams/2-8-security.svg)
 
-*Figure 2-13. Representative governed execution path, not a mandated token-exchange sequence; alternatives are developed in Chapter 20.*
+*Figure 1-13. Representative governed execution path, not a mandated token-exchange sequence; alternatives are developed in Section 7.1.*
 
-#### 2.5.1 Authentication compatibility for reusable agents
+##### 1.6.5.1 Authentication compatibility for reusable agents
 
 A Runtime's inbound authentication mode determines how a caller proves its identity when invoking the agent. A Gateway's inbound authentication mode determines how a caller proves its identity when invoking the Gateway. These are separate decisions, and both AWS resource types require an explicit, compatible configuration.
 
@@ -606,9 +575,9 @@ Gateway inbound and target authentication are separate choices. A JWT-facing Gat
 | Both modes required for one capability | Evaluate independently configured Runtime versions and named endpoints, separate deployments, or an approved intermediary with explicit authorisation and trusted identity propagation. Validate compatibility before granting access. |
 | Consumers with same authentication configuration | Share approved Runtime endpoint, limiting each consumer to required access. |
 
-The agent and Gateway provisioning forms must use a single-select inbound authentication setting, not a multi-select list. The access workflow must validate compatibility with the published endpoint before approving a grant. Gateway target configuration selects outbound authentication independently for each target. Record these fields in manifests and Registry metadata without storing credentials. An intermediary adds a hop, identity and failure boundary; separate deployment adds resource and release overhead; version-specific configurations require careful endpoint management. Validate the identity chain in Chapters 10, 11 and 20. This is a proposed direction, not a locked enterprise authentication decision. See [AWS resource policies and authentication](https://docs.aws.amazon.com/bedrock-agentcore/latest/devguide/resource-based-policies.html).
+The agent and Gateway provisioning forms must use a single-select inbound authentication setting, not a multi-select list. The access workflow must validate compatibility with the published endpoint before approving a grant. Gateway target configuration selects outbound authentication independently for each target. Record these fields in manifests and Registry metadata without storing credentials. An intermediary adds a hop, identity and failure boundary; separate deployment adds resource and release overhead; version-specific configurations require careful endpoint management. Validate the identity chain in Sections 4.1, 4.2 and 7.1. This is a proposed direction, not a locked enterprise authentication decision. See [AWS resource policies and authentication](https://docs.aws.amazon.com/bedrock-agentcore/latest/devguide/resource-based-policies.html).
 
-#### 2.5.2 Identity and authorisation at each boundary
+##### 1.6.5.2 Identity and authorisation at each boundary
 
 A human user signs into the AI application using the enterprise identity provider, or a workload authenticates using an approved machine identity. The application verifies entitlement before invoking an approved Runtime endpoint. The Runtime executes the deployed agent code, which invokes approved models and tools as required. Gateway authentication and tool-level policy are independently applied where that integration path is used. A Gateway is not mandatory for every agent or model call: direct integrations may be approved where equivalent least-privilege, monitoring and business authorisation controls are maintained. Where Cedar enforcement is required, the policy engine must be associated in ENFORCE mode with applicable active policies; LOG_ONLY does not block a request. Direct access to the target must not bypass mandatory Gateway controls. The protected API remains authoritative for the requested business operation and data access.
 
@@ -624,21 +593,21 @@ Consider two people, James and Sarah, who use the same Network Operations applic
 
 This is also the reason to distinguish AWS IAM from Cedar: IAM can control access to the AWS Runtime or Gateway resource, while Cedar can evaluate supported conditions on tool invocations at the Gateway. Neither automatically supplies missing user identity or replaces the network API's record-level controls.
 
-IAM workload authentication does not automatically preserve the original human user. Where user-level permissions are required, the selected authentication configuration must provide a trusted identity propagation or delegated-token mechanism; arbitrary user names in prompts or payloads are not authoritative. Cedar may enforce supported tool-level conditions, but cannot substitute for authentication or downstream business authorisation. The exact token audiences, claims, IAM policies and trust relationships are defined in Chapters 10 and 11.
+IAM workload authentication does not automatically preserve the original human user. Where user-level permissions are required, the selected authentication configuration must provide a trusted identity propagation or delegated-token mechanism; arbitrary user names in prompts or payloads are not authoritative. Cedar may enforce supported tool-level conditions, but cannot substitute for authentication or downstream business authorisation. The exact token audiences, claims, IAM policies and trust relationships are defined in Sections 4.1 and 4.2.
 
-#### 2.5.3 Emerging identity capabilities
+##### 1.6.5.3 Emerging identity capabilities
 
-**New AWS identity capability to evaluate.** IAM for Agents agent and workload identity (preview) can associate a workload identity template with newly created AgentCore Runtimes and Gateways, carrying workload identity into AWS role sessions. AWS documents additional IAM policy conditions and CloudTrail attribution. This is distinct from the initiating human identity. During preview the capability must be enabled when creating the resource and is not a mandatory production dependency. Chapters 10 and 11 will evaluate it alongside conventional execution roles and delegated user context. See [IAM for Agents on AgentCore](https://docs.aws.amazon.com/IAM/latest/UserGuide/workload-identity-agentcore.html).
+**New AWS identity capability to evaluate.** IAM for Agents agent and workload identity (preview) can associate a workload identity template with newly created AgentCore Runtimes and Gateways, carrying workload identity into AWS role sessions. AWS documents additional IAM policy conditions and CloudTrail attribution. This is distinct from the initiating human identity. During preview the capability must be enabled when creating the resource and is not a mandatory production dependency. Sections 4.1 and 4.2 will evaluate it alongside conventional execution roles and delegated user context. See [IAM for Agents on AgentCore](https://docs.aws.amazon.com/IAM/latest/UserGuide/workload-identity-agentcore.html).
 
-#### 2.5.4 Guardrails, observability and cost attribution
+##### 1.6.5.4 Guardrails, observability and cost attribution
 
-**Guardrail enforcement across independent teams.** The platform sets mandatory model and tool safety controls, restricts approved model invocation paths where supported, and validates integration through release checks and negative tests. A guardrail identifier in a manifest is not enforcement. Agent code must integrate the approved guardrail through supported model or application paths; verify that alternate models, direct target calls and fallback paths do not bypass required controls. Bedrock Guardrails protect model interactions; IAM, Gateway policies and business APIs independently protect operations and records. Evaluations complement preventive controls. Chapter 12 specifies enforcement and exceptions; Chapters 15 and 18 specify release gates and quality evaluation.
+**Guardrail enforcement across independent teams.** The platform sets mandatory model and tool safety controls, restricts approved model invocation paths where supported, and validates integration through release checks and negative tests. A guardrail identifier in a manifest is not enforcement. Agent code must integrate the approved guardrail through supported model or application paths; verify that alternate models, direct target calls and fallback paths do not bypass required controls. Bedrock Guardrails protect model interactions; IAM, Gateway policies and business APIs independently protect operations and records. Evaluations complement preventive controls. Section 4.3 specifies enforcement and exceptions; Sections 5.3 and 6.3 specify release gates and quality evaluation.
 
 When a user reports a slow response, operators need to determine whether the delay occurred in the model, the agent code or the downstream network API. A correlation identifier connects related events from the same request, while a distributed trace describes the timing of individual operations. The platform therefore needs consistent monitoring conventions across delivery teams. Similarly, if two departments consume the same reporting agent, usage should be attributed to the consuming application where the required trusted context and telemetry are available, rather than simply to the team that owns the Runtime.
 
-Logs, metrics and traces are correlated across supported request boundaries. The platform establishes application, agent, environment and cost-centre attribution; teams instrument their code and propagate trusted correlation context. Content capture is subject to classification and redaction controls. Chapter 16 defines the telemetry contract and Chapter 19 defines reconciliation with AWS billing records.
+Logs, metrics and traces are correlated across supported request boundaries. The platform establishes application, agent, environment and cost-centre attribution; teams instrument their code and propagate trusted correlation context. Content capture is subject to classification and redaction controls. Section 6.1 defines the telemetry contract and Section 6.4 defines reconciliation with AWS billing records.
 
-### 2.6 Representative enterprise use cases
+#### 1.6.6 Representative enterprise use cases
 
 The architecture is intended to be reused across business domains, not replicated as a separate platform for every application. The following scenarios illustrate why a consistent set of controls must accommodate different consumers, data sensitivities and ownership arrangements. A shared agent may be suitable for multiple applications, while an agent with highly restricted tools or a separate release lifecycle may require a dedicated Runtime. These choices are developed in the foundation and security chapters.
 
@@ -690,131 +659,137 @@ These are illustrative enterprise use cases, not claims about deployed systems a
 
 ---
 
-## 3. Scope, Requirements and Architecture Principles
+### 1.7 Scope, Requirements and Architecture Principles
 
 *Reserved for chapter development.*
 
 **Planned coverage:** Functional/non-functional requirements, assumptions, constraints and acceptance criteria; validate actual enterprise requirements.
 
-## 4. Operating Model and Ownership
+## 2. Operating Model and Ownership
+
+### 2.1 Operating Model and Ownership
 
 *Reserved for chapter development.*
 
 **Planned coverage:** Expand ownership table into approval matrix, RACI, incident response and separation of duties.
 
-# Part II — Platform foundation
+## 3. AWS Platform Architecture
 
-## 5. AWS Account and Deployment Architecture
+### 3.1 AWS Account and Deployment Architecture
 
 *Reserved for chapter development.*
 
 **Planned coverage:** Registry delegated administration, environment separation, Region and cross-account discovery; account placement and divestment.
 
-## 6. AgentCore Component Architecture
+### 3.2 AgentCore Component Architecture
 
 *Reserved for chapter development.*
 
 **Planned coverage:** Native Registry capabilities, record types, service constraints, IAM for Agents preview and authentication compatibility. Evaluate managed AgentCore harness capabilities, API and security boundaries relative to code-based Runtime.
 
-## 7. Agent and Runtime Architecture
+### 3.3 Agent and Runtime Architecture
 
 *Reserved for chapter development.*
 
 **Planned coverage:** Dedicated/shared Runtime selection, independent delivery, agent-to-agent calls and implications. Define managed harness, standard template and custom Runtime selection, native harness-to-Strands export compatibility and controlled migration; distinguish repository ownership from Runtime ownership.
 
-## 8. Enterprise Integration and Reusability
+### 3.4 Enterprise Integration and Reusability
 
 *Reserved for chapter development.*
 
-**Planned coverage:** Registry and dependency inventory: schemas, agent/MCP/skill publication, custom application records, search, metadata filters, approvals, owners, versions, reverse dependencies, discovery, visibility, drift, retirement and supplementary index criteria. Evaluate native auto-detection.
+**Planned coverage:** Registry and dependency inventory: schemas, agent, MCP server, tool and skill publication, custom application records, search, metadata filters, approvals, owners, versions, reverse dependencies, discovery, visibility, drift, retirement and supplementary index criteria. Evaluate native auto-detection.
 
-## 9. Network Architecture
+**Proposed catalogue direction.** Use AWS Agent Registry as the central logical inventory and publication/curation point for approved tools, MCP servers, agents and skills. AWS supports search, catalogue browsing and a Registry MCP interface, with IAM or JWT discovery authentication. Evaluate whether environment or business boundaries justify multiple physical registries, and whether supported record visibility controls meet requirements. Registry records describe capabilities; they are not the execution endpoint or an invocation grant. The portal and GitHub will govern requests, ownership and approved access; Gateway and downstream policies enforce actual invocation. Validate target compatibility, publication review, provenance and metadata rather than trusting registered endpoints or packages automatically. [AWS Agent Registry](https://docs.aws.amazon.com/bedrock-agentcore/latest/devguide/registry.html).
+
+### 3.5 Network Architecture
 
 *Reserved for chapter development.*
 
-**Planned coverage:** Public endpoints, PrivateLink, VPC connectivity, agent-to-agent paths and cost implications.
+**Planned coverage — network design placeholder:** Evaluate private application-to-Runtime invocation using AWS PrivateLink interface VPC endpoints; private agent-to-Gateway and AgentCore control-plane access; outbound Runtime VPC connectivity to private enterprise APIs; cross-account/VPC and on-premises connectivity; private DNS, security groups, route tables, endpoint policy restrictions, and network cost/availability trade-offs. The inbound invocation path and Runtime outbound VPC access are distinct design choices.
 
-# Part III — Identity, security and governance
+AWS documents separate PrivateLink endpoint services for AgentCore data plane (`com.amazonaws.region.bedrock-agentcore`, including Runtime invocation), control plane (`com.amazonaws.region.bedrock-agentcore-control`), and Gateway (`com.amazonaws.region.bedrock-agentcore.gateway`). Validate Region, feature and Registry connectivity support, endpoint placement, policy enforcement and DNS/routing before deciding topology. Endpoint policies and IAM/JWT authorisation serve different purposes; OAuth callers require appropriate endpoint-policy configuration and separate JWT enforcement. Determine how to restrict public-path invocation where the enterprise requires private-only access. No topology, endpoint count or production connectivity pattern is selected yet. [AWS AgentCore PrivateLink](https://docs.aws.amazon.com/bedrock-agentcore/latest/devguide/vpc-interface-endpoints.html).
 
-## 10. Enterprise Identity and Authentication
+## 4. Identity, Security and Governance
+
+### 4.1 Enterprise Identity and Authentication
 
 *Reserved for chapter development.*
 
 **Planned coverage:** Entra groups/app roles, trusted delegated identity, IAM versus JWT and IAM for Agents preview.
 
-## 11. Authorisation Architecture
+### 4.2 Authorisation Architecture
 
 *Reserved for chapter development.*
 
 **Planned coverage:** Distinguish Registry discovery from invocation; verify deployed policies and effective access; Cedar policy lifecycle and individual entitlement provisioning.
 
-## 12. Security Architecture and Guardrails
+### 4.3 Security Architecture and Guardrails
 
 *Reserved for chapter development.*
 
 **Planned coverage:** Mandatory guardrail enforcement, bypass prevention, approved model paths, release checks and exceptions.
 
-# Part IV — Developer experience and automation
+## 5. Developer Experience and Provisioning
 
-## 13. Enterprise Developer Portal
+### 5.1 Enterprise Developer Portal
 
 *Reserved for chapter development.*
 
 **Planned coverage:** Registry-backed portal, approved consumer lists, application dependencies and access status. Include deployment-pattern selection and automated creation or linking of a team-owned GitHub repository, standalone agent provisioning, optional consumer registration and invocation handover details.
 
-## 14. Declarative Configuration and Manifest Design
+### 5.2 Declarative Configuration and Manifest Design
 
 *Reserved for chapter development.*
 
 **Planned coverage:** Registry metadata, stable identifiers and manifest-derived dependency references. Define configuration-based agent settings, prompt and skill references, execution limits and authoritative central versus team configuration; model approved consumer identities independently of application hosting or existence.
 
-## 15. CI/CD and Automated Provisioning
+### 5.3 CI/CD and Automated Provisioning
 
 *Reserved for chapter development.*
 
 **Planned coverage:** Publish and reconcile Registry records, revoke access, prevent stale metadata, protect deployment credentials, promote endpoints and manage IaC drift. Define repository bootstrap, template versioning, harness configuration releases, code-based artifact releases, harness export/review in the agent-owned repository and migration approvals.
 
-# Part V — Operational architecture
+## 6. Operations and Cost Management
 
-## 16. Observability and Monitoring
+### 6.1 Observability and Monitoring
 
 *Reserved for chapter development.*
 
 **Planned coverage:** Correlate observed requests with registered applications and agents; distinguish observed usage from approved access.
 
-## 17. Resilience and Disaster Recovery
+### 6.2 Resilience and Disaster Recovery
 
 *Reserved for chapter development.*
 
 **Planned coverage:** Failure modes for Runtime, Gateway, shared dependencies and Region outages; recovery objectives, retries, failover, restoration and testing.
 
-## 18. Agent Quality and Lifecycle Management
+### 6.3 Agent Quality and Lifecycle Management
 
 *Reserved for chapter development.*
 
 **Planned coverage:** Registry publication lifecycle, consumer impact, deprecation and retirement; evaluations.
 
-## 19. FinOps and Cost Management
+### 6.4 FinOps and Cost Management
 
 *Reserved for chapter development.*
 
 **Planned coverage:** Cost attribution for shared agents and departments, including network and integration trade-offs.
 
-# Part VI — Reference solutions and delivery
+## 7. Reference Patterns and Implementation Roadmap
 
-## 20. Enterprise Reference Architecture Patterns
+### 7.1 Enterprise Reference Architecture Patterns
 
 *Reserved for chapter development.*
 
 **Planned coverage:** Reference patterns for compatible IAM/JWT reuse and delegated authorisation.
 
-## 21. Implementation Roadmap
+### 7.2 Implementation Roadmap
 
 *Reserved for chapter development.*
 
 **Planned coverage:** Sequence the platform increments, first reference deployment, security validation, pilot, production readiness and onboarding expansion; identify dependencies and acceptance gates.
 
-## 22. Architecture Decision Records
+## 8. Architecture Decision Records
 
 This chapter records the 19 architecture decisions developed so far. An ADR explains the problem, the selected direction, why alternatives were not chosen, the consequences and what must be verified. ADR-01 to ADR-14 are working design baselines; ADR-15 to ADR-19 remain explicitly proposed and require further validation. Neither status implies enterprise or production approval. Update decisions when the detailed chapters or implementation evidence change the rationale.
 
@@ -858,7 +833,7 @@ Physical account placement, authentication compatibility, Gateway topology, netw
 
 **Consequences:** The platform team operates shared services and automation; delivery teams own domain behaviour and support. Account topology remains a separate decision.
 
-**Validation:** Demonstrate two teams independently onboarding and releasing agents through the same governed platform without a shared software release. See Chapters 4, 5 and 15.
+**Validation:** Demonstrate two teams independently onboarding and releasing agents through the same governed platform without a shared software release. See Sections 2.1, 3.1 and 5.3.
 
 ### ADR-02 — Portal-driven declarative provisioning
 
@@ -872,7 +847,7 @@ Physical account placement, authentication compatibility, Gateway topology, netw
 
 **Consequences:** The platform must maintain schemas, templates, validation and deployment status. A portal submission is not a deployment or access grant.
 
-**Validation:** Show a new agent and a consumer access request generated from portal choices; reject invalid combinations and expose pending prerequisites. See Chapters 13 and 14.
+**Validation:** Show a new agent and a consumer access request generated from portal choices; reject invalid combinations and expose pending prerequisites. See Sections 5.1 and 5.2.
 
 ### ADR-03 — GitHub pull requests control platform changes
 
@@ -886,7 +861,7 @@ Physical account placement, authentication compatibility, Gateway topology, netw
 
 **Consequences:** Use protected branches, appropriate approval rules and restricted deployment identities. A successful merge is not proof AWS provisioning succeeded; record actual deployment and verification outcomes.
 
-**Validation:** Show approved and rejected PRs, failed provisioning recovery, drift detection and a reviewed rollback. See Chapters 13–15.
+**Validation:** Show approved and rejected PRs, failed provisioning recovery, drift detection and a reviewed rollback. See Sections 5.1, 5.2 and 5.3.
 
 ### ADR-04 — Separate agent and consumer desired state
 
@@ -900,7 +875,7 @@ Physical account placement, authentication compatibility, Gateway topology, netw
 
 **Consequences:** The platform must validate references and caller identity, track pending grants and reconcile centrally approved state. The exact YAML schema and logical consumer registration remain implementation decisions.
 
-**Validation:** Create an agent without a business application, grant access to a script and a second application, then revoke one without redeploying the agent. See Chapters 8, 11, 13 and 14.
+**Validation:** Create an agent without a business application, grant access to a script and a second application, then revoke one without redeploying the agent. See Sections 3.4, 4.2, 5.1 and 5.2.
 
 ### ADR-05 — Many-to-many agent reuse
 
@@ -914,7 +889,7 @@ Physical account placement, authentication compatibility, Gateway topology, netw
 
 **Consequences:** Agent owners must define invocation contracts, versioning, service support and usage attribution. Consumers must request permissions and remain compatible with approved endpoints.
 
-**Validation:** Demonstrate two authorised consumers invoking one agent and one consumer invoking two agents; reject an unapproved consumer. See Chapters 7, 8 and 20.
+**Validation:** Demonstrate two authorised consumers invoking one agent and one consumer invoking two agents; reject an unapproved consumer. See Sections 3.3, 3.4 and 7.1.
 
 ### ADR-06 — Dedicated Runtime for independent agents
 
@@ -928,7 +903,7 @@ Physical account placement, authentication compatibility, Gateway topology, netw
 
 **Consequences:** Additional Runtime resources require monitoring, quotas, release automation and cost management. Shared libraries, skills and Gateways can still be reused. Actual cost and scaling characteristics require validation.
 
-**Validation:** Deploy two independent agents, update or roll back one and verify the other's service and permissions remain unchanged. See Chapters 7, 15, 17 and 19.
+**Validation:** Deploy two independent agents, update or roll back one and verify the other's service and permissions remain unchanged. See Sections 3.3, 5.3, 6.2 and 6.4.
 
 ### ADR-07 — Shared Runtime for cohesive multi-agent software
 
@@ -942,7 +917,7 @@ Physical account placement, authentication compatibility, Gateway topology, netw
 
 **Consequences:** A shared Runtime does not automatically create separately securable AWS endpoints for each internal agent. Implement and test any application-level routing or authorisation needed, and monitor the common failure and permissions boundary.
 
-**Validation:** Show a coordinated multi-agent release and validate routing, isolation requirements and access controls for any exposed operations. See Chapter 7.
+**Validation:** Show a coordinated multi-agent release and validate routing, isolation requirements and access controls for any exposed operations. See Section 3.3.
 
 ### ADR-08 — One coordinated release owner per Runtime
 
@@ -956,7 +931,7 @@ Physical account placement, authentication compatibility, Gateway topology, netw
 
 **Consequences:** Collaboration within one repository and coordinated release is allowed. Cross-team calls require an approved endpoint, contract, compatible identity and permissions. Account for network and latency implications.
 
-**Validation:** Confirm that team A cannot update team B's agent package or Runtime configuration and that approved cross-team invocation works. See Chapters 4, 7 and 15.
+**Validation:** Confirm that team A cannot update team B's agent package or Runtime configuration and that approved cross-team invocation works. See Sections 2.1, 3.3 and 5.3.
 
 ### ADR-09 — Consumer teams own workload identities
 
@@ -970,7 +945,7 @@ Physical account placement, authentication compatibility, Gateway topology, netw
 
 **Consequences:** The consuming team must configure its identity and permitted invocation actions; the platform governs the target-side controls. Access remains pending until required identities and permissions exist and are verified.
 
-**Validation:** Test a consumer's scoped IAM permissions and denied unrelated actions, including cross-account use where supported. See Chapters 10 and 11.
+**Validation:** Test a consumer's scoped IAM permissions and denied unrelated actions, including cross-account use where supported. See Sections 4.1 and 4.2.
 
 ### ADR-10 — Platform governs Runtime and endpoint access
 
@@ -984,7 +959,7 @@ Physical account placement, authentication compatibility, Gateway topology, netw
 
 **Consequences:** For IAM cross-account access, validate both Runtime and endpoint resource policies and caller identity permissions; evaluate same-account IAM policy semantics and applicable denies. JWT rules and resource-policy conditions require separate validation. A resource policy is not automatically a complete allow-list in every scenario.
 
-**Validation:** Prove approved invocation and denied unapproved principals, wrong endpoints and revoked access. See Chapters 10–11.
+**Validation:** Prove approved invocation and denied unapproved principals, wrong endpoints and revoked access. See Sections 4.1 and 4.2.
 
 ### ADR-11 — Separate provisioning and software delivery lifecycles
 
@@ -998,7 +973,7 @@ Physical account placement, authentication compatibility, Gateway topology, netw
 
 **Consequences:** Coordinate prerequisites and immutable artifact/configuration references for first deployment. Subsequent code and prompt changes need approved release checks; material changes to security or infrastructure also need central review.
 
-**Validation:** Release an application without redeploying the agent; release an agent without unrelated infrastructure changes; change access without rebuilding either. See Chapters 14–15.
+**Validation:** Release an application without redeploying the agent; release an agent without unrelated infrastructure changes; change access without rebuilding either. See Sections 5.2 and 5.3.
 
 ### ADR-12 — Skills are reusable agent instructions
 
@@ -1012,7 +987,7 @@ Physical account placement, authentication compatibility, Gateway topology, netw
 
 **Consequences:** Skills need ownership, provenance, review, versioning and tests. Loading a skill must not confer new tool or data permissions; execution remains constrained by approved identities and policies.
 
-**Validation:** Reuse a reviewed skill in two agents and verify it cannot introduce unauthorised tool access. See Chapters 7, 8 and 18.
+**Validation:** Reuse a reviewed skill in two agents and verify it cannot introduce unauthorised tool access. See Sections 3.3, 3.4 and 6.3.
 
 ### ADR-13 — Separate user entitlements from infrastructure
 
@@ -1026,7 +1001,7 @@ Physical account placement, authentication compatibility, Gateway topology, netw
 
 **Consequences:** The identity team owns group lifecycle, data owners approve record and operation permissions, and the platform manages applicable policy enforcement. User-specific decisions require trusted identity propagation and stable identifiers. Test token/session revocation behaviour.
 
-**Validation:** Demonstrate group-based access, an individual exception with expiry and revocation, and denial of spoofed identity context. See Chapters 10–12.
+**Validation:** Demonstrate group-based access, an individual exception with expiry and revocation, and denial of spoofed identity context. See Sections 4.1, 4.2 and 4.3.
 
 ### ADR-14 — AWS Agent Registry for discovery
 
@@ -1040,7 +1015,7 @@ Physical account placement, authentication compatibility, Gateway topology, netw
 
 **Consequences:** Validate cross-account/Region discovery, record publication controls, metadata, auto-detection and dependency queries. Add a supplemental index only if required; do not put secrets in Registry records.
 
-**Validation:** Discover an agent, request access, verify the grant, show consumers before retirement and distinguish unused permission from observed usage. See Chapters 5, 8 and 16.
+**Validation:** Discover an agent, request access, verify the grant, show consumers before retirement and distinguish unused permission from observed usage. See Sections 3.1, 3.4 and 6.1.
 
 ### ADR-15 — Controlled privileged agent releases (proposed)
 
@@ -1054,7 +1029,7 @@ Physical account placement, authentication compatibility, Gateway topology, netw
 
 **Consequences:** Define the authority split between IaC and release tooling; enforce artifact immutability, role trust, drift checks, testing and rollback. A reusable workflow alone does not guarantee isolation if its caller can acquire privileged credentials.
 
-**Validation:** Attempt unauthorised changes to roles, configuration and endpoints and verify denial; show normal approved promotion and rollback. See Chapters 12, 15 and 18.
+**Validation:** Attempt unauthorised changes to roles, configuration and endpoints and verify denial; show normal approved promotion and rollback. See Sections 4.3, 5.3 and 6.3.
 
 ### ADR-16 — Single native inbound authentication mode (proposed)
 
@@ -1068,7 +1043,7 @@ Physical account placement, authentication compatibility, Gateway topology, netw
 
 **Consequences:** IAM-first is a proposed starting pattern, not a universal mandate. Validate version-specific endpoint routing and resource policies, JWT restrictions, harness API differences, and trusted identity propagation. Additional authentication modes and offloaded Gateway authorisation are not default production configurations.
 
-**Validation:** Prove multiple compatible callers succeed and incompatible or unauthorised callers fail; validate any mixed-mode pattern before approving it. See Chapters 5, 10, 11 and 20.
+**Validation:** Prove multiple compatible callers succeed and incompatible or unauthorised callers fail; validate any mixed-mode pattern before approving it. See Sections 3.1, 4.1, 4.2 and 7.1.
 
 ### ADR-17 — Enforced model, tool and data controls (proposed)
 
@@ -1082,7 +1057,7 @@ Physical account placement, authentication compatibility, Gateway topology, netw
 
 **Consequences:** Platform and security teams define mandatory standards; agent teams integrate and test controls; API/data owners enforce their authoritative entitlements. Evaluations and telemetry help detect issues but do not replace preventive controls.
 
-**Validation:** Test denied tool requests, restricted records, unsafe content where applicable, bypass paths and failure behaviour; retain evidence of the deployed configuration. See Chapters 11, 12 and 18.
+**Validation:** Test denied tool requests, restricted records, unsafe content where applicable, bypass paths and failure behaviour; retain evidence of the deployed configuration. See Sections 4.2, 4.3 and 6.3.
 
 ### ADR-18 — Configuration-first agents with team-owned repositories (proposed)
 
@@ -1096,7 +1071,7 @@ Physical account placement, authentication compatibility, Gateway topology, netw
 
 **Consequences:** Validate managed harness security, feature/Region availability, invocation contract and limits. Native export can generate Strands Python, but unsupported features may require manual migration. Review generated code and migration notes; retain logical ownership and validate consumers, permissions and endpoint changes before cutover.
 
-**Validation:** Onboard a configuration-based agent, release an approved prompt change, and demonstrate an assessed migration to custom code without bypassing deployment controls. See Chapters 6, 7, 13–15 and 18.
+**Validation:** Onboard a configuration-based agent, release an approved prompt change, and demonstrate an assessed migration to custom code without bypassing deployment controls. See Sections 3.2, 3.3 and 5.1–15 and 18.
 
 ### ADR-19 — Share Gateways within compatible boundaries (proposed)
 
@@ -1110,7 +1085,7 @@ Physical account placement, authentication compatibility, Gateway topology, netw
 
 **Consequences:** Central integration maintenance and reuse improve, but shared Gateways require carefully scoped roles, target credentials and per-caller tool authorisation. Changes and throttling can affect multiple teams. Evaluate actual quotas, network reachability, costs and recovery requirements. Gateway sharing does not automatically grant access to all tools.
 
-**Validation:** Demonstrate multiple authorised agents sharing a Gateway, denied access to unapproved tools, appropriate target authentication, separation of environment and restricted domains, capacity monitoring and prevention of direct bypass when mandated. Validate the IAM and JWT configurations before production approval. Chapters 5, 8, 11, 17 and 19 develop the detailed placement, security, resilience and cost criteria.
+**Validation:** Demonstrate multiple authorised agents sharing a Gateway, denied access to unapproved tools, appropriate target authentication, separation of environment and restricted domains, capacity monitoring and prevention of direct bypass when mandated. Validate the IAM and JWT configurations before production approval. Sections 3.1, 3.4, 4.2, 6.2 and 6.4 develop the detailed placement, security, resilience and cost criteria.
 
 These records document the reasoning behind the design baseline. Detailed implementation choices, approval records and test evidence remain to be completed in the relevant chapters. Account topology, exact Gateway count, Region selection and production security configuration are not yet locked decisions.
 
@@ -1186,3 +1161,4 @@ Record current AWS documentation, configuration evidence and dated positive and 
 | 0.9.6 | Recorded Gateway sharing as proposed ADR-19 and added the initial sharing strategy, selection criteria and decision-register navigation to the README. |
 | 0.9.7 | Expanded all 19 ADRs with clear context, decisions, rationale, alternatives, consequences and validation requirements; added a linked ADR index. |
 | 0.9.8 | Established the README as primary reading material with a grouped decision/rationale summary; retained the SAD as the single detailed architecture reference, including all full ADRs. |
+| 0.9.9 | Consolidated 22 planned chapters into eight without losing existing architecture content; updated cross-references, diagram numbering, the Registry catalogue direction and the network/PrivateLink design placeholder. |
