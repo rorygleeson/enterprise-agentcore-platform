@@ -243,7 +243,7 @@ The platform provides a common control plane for independent delivery teams and 
 
 *Figure 2-1. Logical overview; no AWS account, VPC or Region placement is implied.*
 
-Figure 2-2 expands the overview into the shared platform, team-owned applications and independently hosted agents. Entra ID is a shared identity dependency rather than a request-processing proxy. The control plane provisions resources and permissions; the execution path bypasses the portal. Model calls and Gateway tool calls are separate dependencies.
+Figure 2-2 expands the overview into the shared platform, team-owned applications and independently hosted agents. Entra ID is a shared identity dependency rather than a request-processing proxy. The control plane provisions resources and permissions; the execution path bypasses the portal. The agent software inside Runtime (managed harness or custom code) orchestrates the request. It sends requests to the approved model, receives model output, invokes authorised tools when needed, and passes tool results back to the model until a response is ready or an execution limit is reached. Model calls and Gateway tool calls are separate dependencies originating from the agent, not a sequential network path from Bedrock to Gateway. Results return to the agent; the portal and provisioning pipeline are not involved in live requests.
 
 ![Figure 2-2 — Integrated logical architecture](diagrams/2-2-integrated.svg)
 
