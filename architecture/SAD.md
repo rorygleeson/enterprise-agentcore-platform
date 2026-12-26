@@ -8,7 +8,7 @@ Public enterprise reference design. It explains how a central platform team supp
 
 | Document control | Value |
 |---|---|
-| Version | 0.9.6 |
+| Version | 0.9.7 |
 | Date | 27 December 2026 |
 | Status | Architecture under development — Chapters 1–2 reviewed and overview expanded; proposed baseline awaiting approval |
 | Structure | Agreed baseline: 22 chapters and six appendices |
@@ -814,37 +814,287 @@ These are illustrative enterprise use cases, not claims about deployed systems a
 
 ## 22. Architecture Decision Records
 
-*Reserved for chapter development.*
-
-**Planned coverage:** Detailed ADR-01 through ADR-14 and evaluation of proposed ADR-15 through ADR-19.
+This chapter records the 19 architecture decisions developed so far. An ADR explains the problem, the selected direction, why alternatives were not chosen, the consequences and what must be verified. ADR-01 to ADR-14 are working design baselines; ADR-15 to ADR-19 remain explicitly proposed and require further validation. Neither status implies enterprise or production approval. Update decisions when the detailed chapters or implementation evidence change the rationale.
 
 ### Architecture decision summary (baseline index)
 
-The following principles summarise the proposed design baseline for this reference architecture. Detailed rationale, alternatives and implementation constraints will be maintained in the full decision records in this chapter. These are design decisions, not assertions about an existing enterprise environment.
+The following index summarises the current design baseline. Select a decision to read the rationale, alternatives, consequences and validation requirements below. These are reference design decisions, not assertions about an existing enterprise environment.
 
 | ID | Baseline decision |
 |---|---|
-| ADR-01 | Centralised platform governance and decentralised application and agent delivery. |
-| ADR-02 | Portal-driven, declarative provisioning. |
-| ADR-03 | Approved GitHub pull requests trigger central platform provisioning. |
-| ADR-04 | Separate application and agent manifests, with explicit application-to-agent permissions. |
-| ADR-05 | Applications may consume multiple approved reusable agents. |
-| ADR-06 | Dedicated Runtime by default for independently deployed and secured agents. |
-| ADR-07 | Multi-agent Runtimes are permitted within a common ownership, security and release boundary. |
-| ADR-08 | Independent teams must not independently deploy separate packages into a shared Runtime. |
-| ADR-09 | Application teams retain ownership of their workload identities and IAM identity-based permissions. |
-| ADR-10 | The platform governs Runtime and endpoint access policies. |
-| ADR-11 | Platform provisioning, agent delivery and application delivery have distinct lifecycles. |
-| ADR-12 | Skills are reusable instructions and supporting resources consumed by agents. |
-| ADR-13 | Infrastructure provisioning and individual user-access provisioning have separate lifecycles. |
-| ADR-14 | AWS Agent Registry is the preferred enterprise discovery catalogue; approved GitHub manifests remain the source of desired access configuration. Registry-based dependency tracking is subject to validation. |
-| ADR-15 (proposed) | Team-owned agent pipelines use platform-controlled privileged deployment workflows that preserve approved Runtime security configuration. |
-| ADR-16 (proposed) | Select one approved native inbound authentication mode per deployed Runtime configuration and one authoriser per Gateway; compatible authorised consumers may share either resource. Gateway outbound credentials are configured per target. Validate distinct Runtime versions/endpoints or other approved patterns if both modes are required for a logical agent. |
-| ADR-17 (proposed) | Mandatory model, tool and data controls require enforced configuration and positive and negative tests. |
-| ADR-18 (proposed) | Evaluate AWS managed harness for configuration-based agents; offer platform standard code and custom agent alternatives when required. Provide each independently owned agent with a team-owned GitHub repository or approved repository binding and a controlled migration path. |
-| ADR-19 (proposed) | Share tool-facing AgentCore Gateways within compatible authentication, security, networking and operational boundaries. Start with the minimum necessary Gateways; justify additional instances by requirements rather than team or agent count. |
+| [ADR-01](#adr-01--central-governance-independent-delivery) | Centralised platform governance and decentralised application and agent delivery. |
+| [ADR-02](#adr-02--portal-driven-declarative-provisioning) | Portal-driven, declarative provisioning. |
+| [ADR-03](#adr-03--github-pull-requests-control-platform-changes) | Approved GitHub pull requests trigger central platform provisioning. |
+| [ADR-04](#adr-04--separate-agent-and-consumer-desired-state) | Separate application and agent manifests, with explicit application-to-agent permissions. |
+| [ADR-05](#adr-05--many-to-many-agent-reuse) | Applications may consume multiple approved reusable agents. |
+| [ADR-06](#adr-06--dedicated-runtime-for-independent-agents) | Dedicated Runtime by default for independently deployed and secured agents. |
+| [ADR-07](#adr-07--shared-runtime-for-cohesive-multi-agent-software) | Multi-agent Runtimes are permitted within a common ownership, security and release boundary. |
+| [ADR-08](#adr-08--one-coordinated-release-owner-per-runtime) | Independent teams must not independently deploy separate packages into a shared Runtime. |
+| [ADR-09](#adr-09--consumer-teams-own-workload-identities) | Application teams retain ownership of their workload identities and IAM identity-based permissions. |
+| [ADR-10](#adr-10--platform-governs-runtime-and-endpoint-access) | The platform governs Runtime and endpoint access policies. |
+| [ADR-11](#adr-11--separate-provisioning-and-software-delivery-lifecycles) | Platform provisioning, agent delivery and application delivery have distinct lifecycles. |
+| [ADR-12](#adr-12--skills-are-reusable-agent-instructions) | Skills are reusable instructions and supporting resources consumed by agents. |
+| [ADR-13](#adr-13--separate-user-entitlements-from-infrastructure) | Infrastructure provisioning and individual user-access provisioning have separate lifecycles. |
+| [ADR-14](#adr-14--aws-agent-registry-for-discovery) | AWS Agent Registry is the preferred enterprise discovery catalogue; approved GitHub manifests remain the source of desired access configuration. Registry-based dependency tracking is subject to validation. |
+| [ADR-15 (proposed)](#adr-15--controlled-privileged-agent-releases-proposed) | Team-owned agent pipelines use platform-controlled privileged deployment workflows that preserve approved Runtime security configuration. |
+| [ADR-16 (proposed)](#adr-16--single-native-inbound-authentication-mode-proposed) | Select one approved native inbound authentication mode per deployed Runtime configuration and one authoriser per Gateway; compatible authorised consumers may share either resource. Gateway outbound credentials are configured per target. Validate distinct Runtime versions/endpoints or other approved patterns if both modes are required for a logical agent. |
+| [ADR-17 (proposed)](#adr-17--enforced-model-tool-and-data-controls-proposed) | Mandatory model, tool and data controls require enforced configuration and positive and negative tests. |
+| [ADR-18 (proposed)](#adr-18--configuration-first-agents-with-team-owned-repositories-proposed) | Evaluate AWS managed harness for configuration-based agents; offer platform standard code and custom agent alternatives when required. Provide each independently owned agent with a team-owned GitHub repository or approved repository binding and a controlled migration path. |
+| [ADR-19 (proposed)](#adr-19--share-gateways-within-compatible-boundaries-proposed) | Share tool-facing AgentCore Gateways within compatible authentication, security, networking and operational boundaries. Start with the minimum necessary Gateways; justify additional instances by requirements rather than team or agent count. |
 
 Physical account placement, authentication compatibility, Gateway topology, network configurations and operational targets remain subject to detailed design and validation.
+
+### ADR-01 — Central governance, independent delivery
+
+**Status:** Working baseline; no production approval implied.
+
+**Context:** Many teams need the same hosting, security and integration foundations but have different business requirements and software release schedules.
+
+**Decision:** Centralise the portal, standards, provisioning and shared platform controls. Application and agent teams remain accountable for their own software, releases and operational support. A central control plane does not require all workloads to run in one AWS account.
+
+**Why / alternatives:** A fully centralised software delivery team would become a bottleneck; independently built platforms would duplicate controls and increase inconsistency. The selected arrangement combines common governance with team autonomy.
+
+**Consequences:** The platform team operates shared services and automation; delivery teams own domain behaviour and support. Account topology remains a separate decision.
+
+**Validation:** Demonstrate two teams independently onboarding and releasing agents through the same governed platform without a shared software release. See Chapters 4, 5 and 15.
+
+### ADR-02 — Portal-driven declarative provisioning
+
+**Status:** Working baseline; no production approval implied.
+
+**Context:** Developers need a repeatable and understandable way to request approved agent infrastructure, integrations and access without becoming experts in every AgentCore API.
+
+**Decision:** Provide a developer portal with supported options. It generates version-controlled YAML manifests describing the requested state; automation validates and applies the approved state. Registering an agent does not require creating a business application.
+
+**Why / alternatives:** Direct AWS console changes are fast for a proof of concept but difficult to govern consistently; asking every team to hand-write IaC adds friction. A portal over declarative configuration provides a common entry point without making the UI itself the source of truth.
+
+**Consequences:** The platform must maintain schemas, templates, validation and deployment status. A portal submission is not a deployment or access grant.
+
+**Validation:** Show a new agent and a consumer access request generated from portal choices; reject invalid combinations and expose pending prerequisites. See Chapters 13 and 14.
+
+### ADR-03 — GitHub pull requests control platform changes
+
+**Status:** Working baseline; no production approval implied.
+
+**Context:** Changes to infrastructure, permissions and integrations may affect several teams. They need review, an audit trail and repeatable deployment.
+
+**Decision:** The portal creates a pull request in the platform-owned configuration repository. Required checks and authorised approvals precede the merge; the merge triggers central provisioning. The portal does not perform privileged production writes directly.
+
+**Why / alternatives:** Direct portal-to-AWS provisioning would need a separate approval and audit system; manual tickets and console changes are slower to reconcile. Pull requests provide a reviewable change record and support automated policy checks.
+
+**Consequences:** Use protected branches, appropriate approval rules and restricted deployment identities. A successful merge is not proof AWS provisioning succeeded; record actual deployment and verification outcomes.
+
+**Validation:** Show approved and rejected PRs, failed provisioning recovery, drift detection and a reviewed rollback. See Chapters 13–15.
+
+### ADR-04 — Separate agent and consumer desired state
+
+**Status:** Working baseline; no production approval implied.
+
+**Context:** An agent is a reusable service. Applications, scripts, jobs and other agents can consume it; a consumer may not exist when the agent is first deployed.
+
+**Decision:** Maintain separate agent and application/consumer configuration records, with explicit requested invocation grants between accountable identities and agent endpoints. A new agent can be published without consumers; access is approved separately.
+
+**Why / alternatives:** Embedding all consumers in an agent's software configuration couples access changes to software delivery. One giant application manifest obscures ownership. Separate records make reuse, revocation and impact analysis easier.
+
+**Consequences:** The platform must validate references and caller identity, track pending grants and reconcile centrally approved state. The exact YAML schema and logical consumer registration remain implementation decisions.
+
+**Validation:** Create an agent without a business application, grant access to a script and a second application, then revoke one without redeploying the agent. See Chapters 8, 11, 13 and 14.
+
+### ADR-05 — Many-to-many agent reuse
+
+**Status:** Working baseline; no production approval implied.
+
+**Context:** Business capabilities such as reporting or diagnostics may be useful to multiple teams, while a single business application may need several distinct agents.
+
+**Decision:** Publish independently reusable agents and permit multiple authorised consumers. A consuming application or automation can invoke several approved agents. Registry discovery and invocation permission are distinct.
+
+**Why / alternatives:** Cloning an agent for every consumer duplicates logic, releases and operations; presenting a single shared agent with unrestricted access violates least privilege. Reuse a service only across compatible security, authentication, network and lifecycle boundaries.
+
+**Consequences:** Agent owners must define invocation contracts, versioning, service support and usage attribution. Consumers must request permissions and remain compatible with approved endpoints.
+
+**Validation:** Demonstrate two authorised consumers invoking one agent and one consumer invoking two agents; reject an unapproved consumer. See Chapters 7, 8 and 20.
+
+### ADR-06 — Dedicated Runtime for independent agents
+
+**Status:** Working baseline; no production approval implied.
+
+**Context:** An independently released agent needs a deployment boundary, execution identity, endpoint access controls and an accountable owner.
+
+**Decision:** Prefer one dedicated Runtime per independently managed, released and secured agent. Distinguish the logical agent identifier from the underlying AWS Runtime and endpoint.
+
+**Why / alternatives:** Combining unrelated agents in one Runtime may reduce resource count but couples releases, role permissions and incident exposure. A dedicated Runtime improves independent lifecycle and isolation. It is not a claim that a dedicated Runtime is always cheaper.
+
+**Consequences:** Additional Runtime resources require monitoring, quotas, release automation and cost management. Shared libraries, skills and Gateways can still be reused. Actual cost and scaling characteristics require validation.
+
+**Validation:** Deploy two independent agents, update or roll back one and verify the other's service and permissions remain unchanged. See Chapters 7, 15, 17 and 19.
+
+### ADR-07 — Shared Runtime for cohesive multi-agent software
+
+**Status:** Working baseline; no production approval implied.
+
+**Context:** A single business workflow may contain several specialist agent objects that cooperate closely and are maintained by the same team.
+
+**Decision:** Allow multiple cooperating agents within one Runtime when they share ownership, a compatible execution identity and trust boundary, and a coordinated release lifecycle. Treat the software package as the deployment unit.
+
+**Why / alternatives:** Dedicated Runtimes for every internal specialist can create unnecessary remote calls and release coordination. Shared Runtime deployment is appropriate for tightly coupled software, not unrelated independently governed services.
+
+**Consequences:** A shared Runtime does not automatically create separately securable AWS endpoints for each internal agent. Implement and test any application-level routing or authorisation needed, and monitor the common failure and permissions boundary.
+
+**Validation:** Show a coordinated multi-agent release and validate routing, isolation requirements and access controls for any exposed operations. See Chapter 7.
+
+### ADR-08 — One coordinated release owner per Runtime
+
+**Status:** Working baseline; no production approval implied.
+
+**Context:** If unrelated teams independently replace software in the same Runtime, changes may overwrite or break another team's agent and have unclear security ownership.
+
+**Decision:** Do not permit independent teams to deploy unrelated packages independently into the same Runtime. Assign a single accountable release owner and coordinated package. Use separate Runtimes for independently released services.
+
+**Why / alternatives:** Sharing a physical Runtime as if it were a general-purpose multi-tenant code deployment platform creates conflicting ownership and deployment sequencing. Service-level reuse across Runtimes preserves independence.
+
+**Consequences:** Collaboration within one repository and coordinated release is allowed. Cross-team calls require an approved endpoint, contract, compatible identity and permissions. Account for network and latency implications.
+
+**Validation:** Confirm that team A cannot update team B's agent package or Runtime configuration and that approved cross-team invocation works. See Chapters 4, 7 and 15.
+
+### ADR-09 — Consumer teams own workload identities
+
+**Status:** Working baseline; no production approval implied.
+
+**Context:** The central platform should not assume each consuming team uses Lambda, ECS or a particular application framework. The owner of the workload knows how its credentials and trust must be established.
+
+**Decision:** Application or automation teams retain their existing workload IAM roles, trust relationships and identity-based permissions. They supply an approved calling identity or client configuration when requesting access. The platform validates identity and compatibility.
+
+**Why / alternatives:** Creating a new application execution role centrally for every request would couple the platform to consumer hosting and duplicate ownership. Unrestricted caller-side IAM, however, would defeat least privilege.
+
+**Consequences:** The consuming team must configure its identity and permitted invocation actions; the platform governs the target-side controls. Access remains pending until required identities and permissions exist and are verified.
+
+**Validation:** Test a consumer's scoped IAM permissions and denied unrelated actions, including cross-account use where supported. See Chapters 10 and 11.
+
+### ADR-10 — Platform governs Runtime and endpoint access
+
+**Status:** Working baseline; no production approval implied.
+
+**Context:** An application team may be able to change its own IAM policy; the agent owner must still control who can invoke its published service.
+
+**Decision:** Platform automation manages approved Runtime and endpoint resource-side access policies where applicable, and approved JWT authoriser configuration. Record the granting consumer, owner, endpoint, environment and access status. Coordinate caller-side permissions with the consumer team.
+
+**Why / alternatives:** Relying solely on consumer-managed IAM can fail to provide the intended resource-side restriction. Giving every team broad target-policy administration weakens central governance.
+
+**Consequences:** For IAM cross-account access, validate both Runtime and endpoint resource policies and caller identity permissions; evaluate same-account IAM policy semantics and applicable denies. JWT rules and resource-policy conditions require separate validation. A resource policy is not automatically a complete allow-list in every scenario.
+
+**Validation:** Prove approved invocation and denied unapproved principals, wrong endpoints and revoked access. See Chapters 10–11.
+
+### ADR-11 — Separate provisioning and software delivery lifecycles
+
+**Status:** Working baseline; no production approval implied.
+
+**Context:** Applications and agents evolve at different rates from infrastructure, access policies and one another.
+
+**Decision:** Maintain three coordinated workflows: platform provisioning and access changes; agent configuration/code builds and approved release; application or consumer software release where applicable. Each has clear ownership and triggers.
+
+**Why / alternatives:** A single pipeline for every application and agent would create release dependencies. Fully independent privileged pipelines could bypass platform policy. Separating workflows while controlling privileged deployment gives teams independence without losing governance.
+
+**Consequences:** Coordinate prerequisites and immutable artifact/configuration references for first deployment. Subsequent code and prompt changes need approved release checks; material changes to security or infrastructure also need central review.
+
+**Validation:** Release an application without redeploying the agent; release an agent without unrelated infrastructure changes; change access without rebuilding either. See Chapters 14–15.
+
+### ADR-12 — Skills are reusable agent instructions
+
+**Status:** Working baseline; no production approval implied.
+
+**Context:** Teams may want to reuse procedures and domain knowledge without operating an additional intelligent service for every task.
+
+**Decision:** Treat skills as versioned instructions and optional supporting resources consumed by an agent. Publish approved skills for discovery and reuse. Treat tools as callable operations; treat agents as executable software capable of orchestration.
+
+**Why / alternatives:** Making every procedure a separately hosted agent adds deployment and invocation overhead. Embedding all instructions in one prompt reduces reuse and maintainability.
+
+**Consequences:** Skills need ownership, provenance, review, versioning and tests. Loading a skill must not confer new tool or data permissions; execution remains constrained by approved identities and policies.
+
+**Validation:** Reuse a reviewed skill in two agents and verify it cannot introduce unauthorised tool access. See Chapters 7, 8 and 18.
+
+### ADR-13 — Separate user entitlements from infrastructure
+
+**Status:** Working baseline; no production approval implied.
+
+**Context:** People join, move and leave teams more frequently than agents are deployed. Some use cases need individual business permissions even where the application has an IAM workload role.
+
+**Decision:** Use governed Entra groups/app roles for routine human entitlements and reviewed, time-limited exceptions where individual access is needed. Manage Cedar and other business policies through version-controlled provisioning when required; do not redeploy a Runtime for routine membership changes.
+
+**Why / alternatives:** Hard-coding user names in agent code or adding infrastructure per user is difficult to maintain and audit. Blindly trusting names in prompts or payloads is not authentication.
+
+**Consequences:** The identity team owns group lifecycle, data owners approve record and operation permissions, and the platform manages applicable policy enforcement. User-specific decisions require trusted identity propagation and stable identifiers. Test token/session revocation behaviour.
+
+**Validation:** Demonstrate group-based access, an individual exception with expiry and revocation, and denial of spoofed identity context. See Chapters 10–12.
+
+### ADR-14 — AWS Agent Registry for discovery
+
+**Status:** Working baseline; no production approval implied.
+
+**Context:** As agents, skills and MCP integrations grow, teams need one discoverable inventory with ownership, versions and reuse information.
+
+**Decision:** Prefer AWS Agent Registry for native discovery and publication. Keep approved desired access configuration in GitHub; use deployment verification and telemetry separately to distinguish approved, applied and observed access. Derive dependency views from manifests and Registry metadata where supported.
+
+**Why / alternatives:** Building a second catalogue immediately duplicates managed functionality. Treating catalogue visibility as an invocation grant is insecure; assuming complete native reverse-dependency tracking may create gaps.
+
+**Consequences:** Validate cross-account/Region discovery, record publication controls, metadata, auto-detection and dependency queries. Add a supplemental index only if required; do not put secrets in Registry records.
+
+**Validation:** Discover an agent, request access, verify the grant, show consumers before retirement and distinguish unused permission from observed usage. See Chapters 5, 8 and 16.
+
+### ADR-15 — Controlled privileged agent releases (proposed)
+
+**Status:** Proposed, requires validation; no production approval implied.
+
+**Context:** Agent teams need to release rapidly, but deployment APIs can modify security-sensitive Runtime settings as well as software.
+
+**Decision:** Allow team-owned CI/CD to build, test and initiate releases. Use a protected platform-controlled deployment workflow or service to apply approved immutable artifacts or configuration, verify security settings and promote named endpoints. Restrict privileged credentials and role passing.
+
+**Why / alternatives:** Broad team-owned deployment permissions are convenient but risk changing roles, auth or networking outside the approved manifest. Central manual release would undermine autonomy. A controlled automated release boundary balances the two.
+
+**Consequences:** Define the authority split between IaC and release tooling; enforce artifact immutability, role trust, drift checks, testing and rollback. A reusable workflow alone does not guarantee isolation if its caller can acquire privileged credentials.
+
+**Validation:** Attempt unauthorised changes to roles, configuration and endpoints and verify denial; show normal approved promotion and rollback. See Chapters 12, 15 and 18.
+
+### ADR-16 — Single native inbound authentication mode (proposed)
+
+**Status:** Proposed, requires validation; no production approval implied.
+
+**Context:** An agent or Gateway may be shared by many consumers, but those consumers must use a compatible authentication configuration. Inbound and outbound authentication are independent.
+
+**Decision:** Select IAM/SigV4 or OAuth/JWT as one native inbound mode per deployed Runtime configuration; select one inbound authoriser per Gateway. Allow many separately authorised compatible callers. Configure Gateway outbound credentials per target. Expose a single-select portal field and check compatibility before approval.
+
+**Why / alternatives:** Assuming IAM and JWT both work on one native endpoint leads to failed calls or unintended access. Creating a separate resource per caller is unnecessary. For mixed-mode consumers, evaluate separately versioned configurations/named endpoints, separate deployments or an approved authentication intermediary.
+
+**Consequences:** IAM-first is a proposed starting pattern, not a universal mandate. Validate version-specific endpoint routing and resource policies, JWT restrictions, harness API differences, and trusted identity propagation. Additional authentication modes and offloaded Gateway authorisation are not default production configurations.
+
+**Validation:** Prove multiple compatible callers succeed and incompatible or unauthorised callers fail; validate any mixed-mode pattern before approving it. See Chapters 5, 10, 11 and 20.
+
+### ADR-17 — Enforced model, tool and data controls (proposed)
+
+**Status:** Proposed, requires validation; no production approval implied.
+
+**Context:** An approved model or agent can still make an inappropriate tool request or disclose information. A prompt or provisioned guardrail is insufficient as a security boundary.
+
+**Decision:** Require least-privilege identities, enforced model guardrails where applicable, independent tool authorisation, downstream business/data permissions, controlled integrations and positive and negative release tests. Where Cedar is required, enforce active policy at the Gateway and prevent bypass.
+
+**Why / alternatives:** Relying on prompts or model behaviour is not deterministic access control. Relying on content guardrails alone cannot enforce business permissions. A layered design protects different boundaries independently.
+
+**Consequences:** Platform and security teams define mandatory standards; agent teams integrate and test controls; API/data owners enforce their authoritative entitlements. Evaluations and telemetry help detect issues but do not replace preventive controls.
+
+**Validation:** Test denied tool requests, restricted records, unsafe content where applicable, bypass paths and failure behaviour; retain evidence of the deployed configuration. See Chapters 11, 12 and 18.
+
+### ADR-18 — Configuration-first agents with team-owned repositories (proposed)
+
+**Status:** Proposed, requires validation; no production approval implied.
+
+**Context:** Many agents need a model, prompt, skills and approved tools rather than custom orchestration code. Teams still need ownership and a path to greater customisation.
+
+**Decision:** Evaluate the AWS managed harness as the default for suitable use cases, with standard Strands templates and custom code as alternatives. Create or link a team-owned GitHub repository from day one, including versioned behaviour/configuration, prompts, skills, tests and protected delivery workflows. Support controlled export or migration to editable code when required.
+
+**Why / alternatives:** Requiring custom code for every agent duplicates orchestration. A configuration-only service with no repository or migration path constrains future development. Providing all three patterns preserves choice and governance.
+
+**Consequences:** Validate managed harness security, feature/Region availability, invocation contract and limits. Native export can generate Strands Python, but unsupported features may require manual migration. Review generated code and migration notes; retain logical ownership and validate consumers, permissions and endpoint changes before cutover.
+
+**Validation:** Onboard a configuration-based agent, release an approved prompt change, and demonstrate an assessed migration to custom code without bypassing deployment controls. See Chapters 6, 7, 13–15 and 18.
 
 ### ADR-19 — Share Gateways within compatible boundaries (proposed)
 
@@ -860,7 +1110,7 @@ Physical account placement, authentication compatibility, Gateway topology, netw
 
 **Validation:** Demonstrate multiple authorised agents sharing a Gateway, denied access to unapproved tools, appropriate target authentication, separation of environment and restricted domains, capacity monitoring and prevention of direct bypass when mandated. Validate the IAM and JWT configurations before production approval. Chapters 5, 8, 11, 17 and 19 develop the detailed placement, security, resilience and cost criteria.
 
-Other full decision records and validation evidence remain to be developed.
+These records document the reasoning behind the design baseline. Detailed implementation choices, approval records and test evidence remain to be completed in the relevant chapters. Account topology, exact Gateway count, Region selection and production security configuration are not yet locked decisions.
 
 # Appendices
 
@@ -932,3 +1182,4 @@ Record current AWS documentation, configuration evidence and dated positive and 
 | 0.9.4 | Clarified that agents are independently provisioned callable services, application deployment is optional, and authorised scripts, jobs, agents and external workloads can consume them through a documented invocation contract. |
 | 0.9.5 | Clarified authentication configuration limits, many-caller reuse, independent inbound/outbound settings, Runtime version alternatives and portal compatibility checks; consolidated recent README security and orchestration improvements. |
 | 0.9.6 | Recorded Gateway sharing as proposed ADR-19 and added the initial sharing strategy, selection criteria and decision-register navigation to the README. |
+| 0.9.7 | Expanded all 19 ADRs with clear context, decisions, rationale, alternatives, consequences and validation requirements; added a linked ADR index. |
