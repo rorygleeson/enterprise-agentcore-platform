@@ -51,42 +51,41 @@ For example, an application may have permission to invoke a Network Diagnostic A
 
 ### Security boundaries at runtime
 
-The diagram shows a typical live request using AgentCore Gateway as an MCP server. The developer portal and provisioning pipeline configure the security controls beforehand; they are not in the live request path.
+Each arrow below is a separate connection at which authentication and authorisation may be required. The portal and provisioning pipeline configure the controls beforehand; they are not in the live request path.
 
 ```mermaid
 flowchart TD
-    U["Human user (if applicable)"]
-    C["Approved consumer<br/>Application, script, job or another agent"]
-    subgraph Runtime["AgentCore Runtime — invocation permissions"]
-        R["Agent software<br/>Managed harness or custom code"]
+    U["Human user (optional)"] --> C["Application / script / job / agent"]
+    C -->|"Runtime inbound"| R
+    subgraph RT["AgentCore Runtime"]
+        R["Agent software / harness"]
     end
-    M["AI model<br/>Model access and guardrails"]
-    G["AgentCore Gateway (MCP endpoint)<br/>Gateway access and Cedar tool policies"]
-    T["Target: MCP server, Lambda or API<br/>Target authentication and permissions"]
-    D["Enterprise service / data<br/>Business and record-level authorisation"]
-
-    U -->|"Entra ID sign-in and application access"| C
-    C -->|"IAM / SigV4 or OAuth / JWT"| R
-    R -->|"Approved model credentials"| M
-    R -->|"IAM / SigV4 or OAuth / JWT"| G
-    G -->|"Target-specific credentials"| T
-    T -->|"Service or delegated user identity"| D
+    R -->|"Model access"| M["Amazon Bedrock"]
+    R -->|"Gateway inbound"| G["AgentCore Gateway (MCP)<br/>Cedar tool policies"]
+    G -->|"Per-target outbound auth"| T["MCP server / Lambda / API"]
+    T -->|"Business access"| D["Enterprise system / data"]
 ```
 
-A script or scheduled job may start at the consumer box without a human user or an application frontend. The agent can also use an approved direct tool integration without a Gateway, provided equivalent security controls are enforced.
+A script or scheduled job may start at the consumer box. The Gateway is optional for approved direct integrations.
 
-### Main authentication and authorisation methods
+### Authentication and authorisation by component
 
-| Where | Authentication | Authorisation |
+| Component / boundary | Supported authentication options | Selection and authorisation |
 |---|---|---|
-| **Developer portal / business application** | Microsoft Entra ID for human sign-in | Approved groups, application roles and business entitlements |
-| **Consumer → AgentCore Runtime** | AWS IAM credentials (SigV4) **or** OAuth JWT bearer token | Caller IAM permissions and applicable Runtime/endpoint resource policies, or JWT issuer, audience, client and claim restrictions as configured |
-| **Agent → AgentCore Gateway (MCP)** | IAM/SigV4 **or** OAuth/JWT | Gateway access permissions; Cedar policies can additionally permit or deny specific tool calls and supported conditions |
-| **Gateway → target tool or external MCP server** | Gateway IAM role, OAuth client credentials or delegated OAuth, API key or other supported target-specific mechanisms | Target's own permissions, including service roles, scopes and application rules |
-| **Tool → enterprise API or data** | Service identity or trusted delegated user identity, according to the destination | Business API and data-level rules, e.g. department, customer record or permitted operation |
-| **Agent → model** | Approved AWS execution role for Bedrock, or approved provider credentials | Approved model permissions and enforced model guardrails where required |
+| Developer portal / application | Entra ID (OIDC sign-in) | Groups and app roles determine user access. |
+| AgentCore Runtime / harness — inbound | IAM/SigV4 **or** OAuth/JWT | **One inbound mode per deployed configuration.** IAM and applicable resource policies, or JWT validation and configured claims; harness-specific permissions also apply. |
+| AgentCore Gateway — inbound | IAM/SigV4 **or** OAuth/JWT (approved options) | **One inbound authoriser per Gateway.** IAM permissions or configured JWT restrictions determine Gateway access. |
+| Gateway tool authorisation | Uses the authenticated caller context | Cedar policies can independently allow or deny specific tools and supported conditions. Policy enforcement must be enabled. |
+| Gateway — outbound | Gateway IAM role, OAuth flows, API key; selected targets also support caller IAM credentials or token passthrough | **Configured per target.** A single Gateway can use different authentication methods for different targets. Not all target types support all options. |
+| External MCP server / API / Lambda | Depends on the target: IAM, OAuth/JWT, API key or another supported mechanism | The target enforces its own applicable permissions, scopes and operation rules. A Lambda target uses the Gateway service role. |
+| Enterprise system / data | Service identity or trusted delegated user identity | The business system enforces record and operation permissions. |
+| Amazon Bedrock model | AWS IAM/SigV4 using the approved execution role | IAM controls model invocation; guardrails are separate safety controls. |
 
-The production baseline is IAM or JWT authentication for inbound Runtime and MCP Gateway access. Each Runtime and Gateway has its own selected inbound configuration; do not assume they can accept both modes simultaneously. The choice for Runtime ingress does not dictate the choice for Gateway ingress or its outbound target credentials. Managed harness invocation has its own API and permissions, which must also be validated.
+**Key distinction — supported options versus configured options.** AWS supports more than one authentication method overall, but a single Runtime or Gateway cannot accept IAM and JWT as simultaneous native inbound authorisers. The platform selects a supported inbound mode during provisioning. Gateway outbound credentials are independent and selected for each target. For example, an IAM-authenticated Gateway can invoke a Lambda using its service role and an external MCP server using OAuth, subject to approved compatibility.
+
+AWS also provides Gateway inbound modes `AUTHENTICATE_ONLY` (confirms IAM identity but delegates authorisation) and `NONE` (no native inbound authentication/authorisation). Neither is an approved default in this design. Emerging outbound mechanisms, such as preview JWT-SVID, are subject to separate validation. API keys identify or authenticate a client in some implementations; they are not proof of an individual user's identity.
+
+Supporting AWS services such as Agent Registry, Memory, Identity, Browser and Code Interpreter have their own IAM access controls; Registry discovery never grants agent invocation, and access to Memory or credentials must be scoped separately. The detailed compatibility matrix belongs in the SAD.
 
 **MCP is a protocol, not an identity provider.** It standardises how agents discover and call tools. AgentCore Gateway can expose an MCP endpoint with AWS-native authentication and Cedar tool-level authorisation. A separately hosted MCP server can also enforce its own authentication and tool permissions; HTTP MCP commonly uses OAuth. MCP itself does not guarantee authentication or authorisation. The platform requires approved protection for enterprise tools regardless of how they are exposed.
 
