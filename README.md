@@ -2,7 +2,7 @@
 
 An enterprise reference architecture for building and governing AI agents on AWS using Amazon Bedrock AgentCore. A central platform team provides shared infrastructure, security and automation while independent DevOps teams develop and operate their own applications and agents.
 
-**Current baseline:** v0.9.9 · Architecture under development
+**Current baseline:** v0.9.10 · Architecture under development
 
 This README is the main reading material for the platform. It explains the overall architecture, how teams use it, security boundaries and the reasons behind the key design decisions. The detailed Solution Architecture Document (SAD) is a supporting reference, not a prerequisite.
 
@@ -130,6 +130,40 @@ Registry discovery supports IAM or JWT according to its configuration; Registry 
 
 **Identity does not automatically travel through the chain.** If an application invokes an agent with its IAM role, the agent knows the workload identity, not necessarily the individual employee. Where a downstream decision depends on that employee, the design must explicitly propagate a verified user identity or obtain a scoped delegated token. A username in a prompt or JSON body is not proof of identity.
 
+### Mandatory end-user tracking and chargeback
+
+**Every human-initiated request must be attributable to the original employee — even when the application, agent and downstream tools use IAM service roles rather than OAuth.**
+
+For example, an employee in Network Operations signs in with Microsoft Entra ID. Their application calls AgentCore using its IAM role. The application backend must include the employee's stable user ID and tenant ID in our standard request context, together with a request ID and approved cost-centre reference.
+
+```json
+{
+  "requestId": "req-12345",
+  "actor": {
+    "type": "human",
+    "userId": "<Entra object ID>",
+    "tenantId": "<Entra tenant ID>"
+  },
+  "costCentre": "NET-OPS",
+  "prompt": "Show open network incidents"
+}
+```
+
+| What we track | Why |
+|---|---|
+| Original user ID and tenant | Identify the employee who initiated the request. |
+| Immediate IAM identity | Identify the application, agent or service that actually made each AWS call. |
+| Request ID | Correlate agent and tool activity end to end. |
+| Approved department/cost centre | Allocate measured usage to the correct business owner for chargeback. |
+
+**Important distinction:** A user ID in our own payload is not proof of user identity. It is an assertion made by the authenticated application backend, which must derive it from its established Entra session rather than accept arbitrary frontend values. This is useful for traceability. If access to a tool or record depends on the employee's permissions, use verified delegated identity or a separately validated trusted identity mechanism; never authorise based solely on a plain user ID.
+
+The platform defines and enforces the request contract. Missing required identity context must be rejected before agent processing. Human-triggered asynchronous and agent-to-agent calls retain original attribution. Genuine scheduled jobs identify their approved workload instead of inventing a user. Cost-centre values must be resolved or verified against approved mappings; employee department and the team paying for the workload may differ.
+
+The exact payload/header mechanism, standard validation layer and chargeback implementation remain to be designed. Keep identity metadata outside prompts and do not log tokens or credentials. Not every downstream tool needs the employee's details; correlated audit records may suffice where individual authorisation is not required.
+
+See [ADR-20](architecture/SAD.md#adr-20--mandatory-end-user-attribution-and-chargeback-context-proposed).
+
 ### Example: network diagnostics
 
 1. An authorised employee signs into the Network Operations application using Entra ID.
@@ -142,21 +176,33 @@ The same agent can be invoked by an approved automation job without the employee
 
 ## Architecture decisions
 
-An Architecture Decision Record (ADR) explains what we decided, why we chose that approach and its trade-offs. The following summary groups the 19 current decisions by subject, so readers can understand the design without reading every detailed record.
+An Architecture Decision Record (ADR) explains what we decided, why we chose that approach and its trade-offs. The following summary explains each of the 20 decisions in practical terms. Select its number to read the expanded rationale, example, alternatives, consequences and validation in the SAD. Decisions are working design directions, not production approvals.
 
-| Key decision | Why we chose it | ADRs |
+| ADR | Decision | What this means in practice |
 |---|---|---|
-| One logically central platform, independent DevOps teams | Avoid duplicating infrastructure and security while preserving team ownership and release autonomy. | 01 |
-| Portal-generated YAML and approved GitHub pull requests | Make requests repeatable, reviewable and auditable without giving the portal unrestricted production access. | 02–03 |
-| Independent agent and consumer registration; many-to-many reuse | An agent can be provisioned without an application. Authorised applications, scripts, jobs and other agents can reuse it without duplicating software. | 04–05 |
-| Dedicated Runtime by default for independently released agents; shared Runtime only for cohesive software | Preserve security and release boundaries. Cooperating agents with a common owner and lifecycle can share a package without unnecessary remote calls. | 06–08 |
-| Consumers own their workload identities; platform governs agent-side permissions; human entitlements have a separate lifecycle | Avoid coupling the platform to application hosting. Keep access least-privilege, accountable and independently revocable. | 09–10, 13 |
-| Separate infrastructure, agent and application delivery workflows; restrict privileged releases | Allow independent software delivery without bypassing approved IAM, networking and Runtime configuration. | 11, 15 |
-| Reusable skills and AWS Agent Registry | Avoid rebuilding domain instructions and reusable capabilities. Discovery does not grant invocation permission. | 12, 14 |
-| One native inbound authentication mode per deployed Runtime configuration or Gateway; many compatible authorised callers | Match callers to the appropriate endpoint and avoid assuming IAM and JWT can be used simultaneously on one native configuration. Gateway target credentials are independent. | 16 |
-| Independently enforced model, tool and business-data controls | Model instructions and guardrails alone cannot enforce access permissions. Test each boundary. | 17 |
-| Configuration-first agents with team-owned GitHub repositories | Avoid unnecessary custom orchestration while retaining ownership, versioning and a path to editable custom code. Managed harness suitability must be validated. | 18 |
-| Shared Gateways by default within compatible boundaries | Reduce integration duplication and operational overhead without imposing a fixed Gateway count or weakening isolation. | 19 |
+| [01](architecture/SAD.md#adr-01--central-governance-independent-delivery) | Central governance, independent delivery | Platform owns shared security and provisioning; teams own their business software. Central governance does not require one AWS account. |
+| [02](architecture/SAD.md#adr-02--portal-driven-declarative-provisioning) | Portal-driven provisioning | Developer chooses model, authentication and tools in a form. Portal produces YAML describing the requested configuration, rather than deploying immediately. |
+| [03](architecture/SAD.md#adr-03--github-pull-requests-control-platform-changes) | GitHub PR approvals | Review the generated request before central CI/CD applies it. An approved PR and a successful deployment are separate events. |
+| [04](architecture/SAD.md#adr-04--separate-agent-and-consumer-desired-state) | Separate agent and consumer configuration | Create Diagnostic even before an application exists. Add or revoke caller access independently of agent code. |
+| [05](architecture/SAD.md#adr-05--many-to-many-agent-reuse) | Many-to-many reuse | Network Operations and Service Desk can use the same Diagnostic agent, while each also uses other agents. |
+| [06](architecture/SAD.md#adr-06--dedicated-runtime-for-independent-agents) | Dedicated Runtime by default | Diagnostic and Reporting can have separate releases, execution roles and endpoints. Changing one need not redeploy the other. |
+| [07](architecture/SAD.md#adr-07--shared-runtime-for-cohesive-multi-agent-software) | Cooperating agents in one Runtime | A coordinator and two specialists can run as one software package with one release lifecycle. They are not automatically three separately securable services. |
+| [08](architecture/SAD.md#adr-08--one-coordinated-release-owner-per-runtime) | One release owner per Runtime | Two teams cannot independently replace different packages in the same Runtime and expect AWS to merge them. Collaborate on one release or use separate Runtimes. |
+| [09](architecture/SAD.md#adr-09--consumer-teams-own-workload-identities) | Consumer owns its calling identity | A Lambda team owns its execution role; an ECS team owns its task role. The platform does not prescribe the application technology or create every caller role. |
+| [10](architecture/SAD.md#adr-10--platform-governs-runtime-and-endpoint-access) | Platform controls receiving-side permissions | Even if a consumer can change its IAM policy, it must not control the agent's resource policies. Cross-account IAM access requires both sides; test same-account restrictions separately. |
+| [11](architecture/SAD.md#adr-11--separate-provisioning-and-software-delivery-lifecycles) | Separate delivery workflows | Grant access via platform CI/CD, improve an agent via its delivery workflow, and change an app via its own pipeline. These do not inherently trigger each other. |
+| [12](architecture/SAD.md#adr-12--skills-are-reusable-agent-instructions) | Skills are reusable instructions | A diagnostic procedure can be shared without hosting another agent. Tools perform operations; skills do not grant permissions. |
+| [13](architecture/SAD.md#adr-13--separate-user-entitlements-from-infrastructure) | User entitlements have a separate lifecycle | Change Entra group membership or a reviewed individual entitlement without redeploying agent software. Per-user decisions require verified identity. |
+| [14](architecture/SAD.md#adr-14--aws-agent-registry-for-discovery) | Registry for discovery | Find the approved agent or tool and its owner. GitHub records intended grants, deployment checks confirm configuration, and telemetry shows usage. |
+| [15](architecture/SAD.md#adr-15--controlled-privileged-agent-releases-proposed) | Controlled privileged releases | Agent teams build and initiate releases; protected automation deploys approved artifacts without allowing teams to change IAM or networking arbitrarily. |
+| [16](architecture/SAD.md#adr-16--single-native-inbound-authentication-mode-proposed) | One native inbound authentication mode | Many IAM callers can use one compatible Runtime or Gateway; JWT requires a compatible configuration. Gateway outbound credentials are selected separately for each target. |
+| [17](architecture/SAD.md#adr-17--enforced-model-tool-and-data-controls-proposed) | Layered security | Guardrails address content risks, IAM controls AWS access, Cedar restricts Gateway tool calls, and downstream systems enforce business permissions. |
+| [18](architecture/SAD.md#adr-18--configuration-first-agents-with-team-owned-repositories-proposed) | Configuration-first agents with a team repository | Start with approved managed harness settings where suitable. Keep a team repo from day one and assess export to Strands if custom code is needed. |
+| [19](architecture/SAD.md#adr-19--share-gateways-within-compatible-boundaries-proposed) | Shared Gateways by default | Separate agent Runtimes can share a secured Gateway. Add Gateways for demonstrated authentication, trust, network or capacity needs, not simply a new team. |
+
+| [20](architecture/SAD.md#adr-20--mandatory-end-user-attribution-and-chargeback-context-proposed) | Mandatory end-user tracking and chargeback | Every human-initiated request carries the original user ID and approved cost centre, even with IAM-only service calls. A plain user ID is attribution, not authorisation. |
+
+**How the decisions fit together:** ADRs 02–03 explain how platform changes are requested and approved; 04–05 cover independent configuration and reuse; 06–08 separate Runtime deployment and release ownership; 09–10 distinguish caller-side IAM from receiving-side access; 11 and 15 distinguish delivery workflows from privileged deployment. The detailed examples in Chapter 8 explain these differences.
 
 Read the [complete architecture decision register](architecture/SAD.md#8-architecture-decision-records) for the full rationale, alternatives, consequences and validation requirements. ADRs remain in the SAD; there is no separate ADR document. These are working design directions, not production-approved configurations.
 
@@ -169,7 +215,7 @@ We maintain only two main architecture documents:
 | README (this page) | Main reading material: understand the complete platform at a high level and its key decisions. |
 | [Solution Architecture Document](architecture/SAD.md) | Detailed reference: implementation architecture, full ADRs, diagrams, technical constraints, design options and validation requirements. |
 
-The SAD has eight chapters. The overview in Chapter 1 and 19 architecture decisions in Chapter 8 are developed; detailed requirements and Chapters 2–7 are mainly placeholders. No detailed implementation has been completed. The implementation folders contain brief placeholders, not additional design documents or deployed infrastructure. As implementation begins, add technical documentation alongside code only where necessary; avoid duplicating the README and SAD.
+The SAD has eight chapters. The overview in Chapter 1 and 20 architecture decisions in Chapter 8 are developed; detailed requirements and Chapters 2–7 are mainly placeholders. No detailed implementation has been completed. The implementation folders contain brief placeholders, not additional design documents or deployed infrastructure. As implementation begins, add technical documentation alongside code only where necessary; avoid duplicating the README and SAD.
 
 This is an independent reference design, not a description of any particular organisation's internal systems.
 
