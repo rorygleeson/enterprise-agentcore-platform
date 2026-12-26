@@ -8,7 +8,7 @@ Public enterprise reference design. It explains how a central platform team supp
 
 | Document control | Value |
 |---|---|
-| Version | 0.9.5 |
+| Version | 0.9.6 |
 | Date | 27 December 2026 |
 | Status | Architecture under development — Chapters 1–2 reviewed and overview expanded; proposed baseline awaiting approval |
 | Structure | Agreed baseline: 22 chapters and six appendices |
@@ -405,7 +405,7 @@ There are two independent identity decisions. Inbound authorisation determines w
 
 **AWS constraints that influence the design:** a Gateway has one configured inbound authoriser type. IAM (`AWS_IAM`) and JWT (`CUSTOM_JWT`) cannot be configured as two independent authorisers on the same Gateway. The other documented types, `AUTHENTICATE_ONLY` and `NONE`, delegate authorisation and are not approved defaults for this platform. Each Gateway has at most one associated policy engine, although an engine may be shared by several Gateways. A shared engine is a shared policy change boundary and requires appropriate change control. Each target has its supported outbound authentication options; selecting an OAuth target does not mean the Gateway itself must accept OAuth inbound. The selected Gateway protocol and target combination must also be supported. [AWS Gateway inbound authorisation](https://docs.aws.amazon.com/bedrock-agentcore/latest/devguide/gateway-inbound-auth.html); [AWS Gateway outbound authorisation](https://docs.aws.amazon.com/bedrock-agentcore/latest/devguide/gateway-outbound-auth.html); [AWS CreatePolicyEngine API](https://docs.aws.amazon.com/bedrock-agentcore-control/latest/APIReference/API_CreatePolicyEngine.html).
 
-**Proposed starting direction (not yet locked): share by default only within a compatible security and operational boundary.** Begin with a small number of tool-facing Gateways per environment. Where both inbound authentication patterns are required, use separate IAM and JWT Gateways rather than attempting to combine them on one resource. A separate Gateway is justified when tool sensitivity, target credentials, trust boundaries, protocol, networking, operational ownership, capacity or availability requirements differ materially. The initial golden path needs only the Gateway required by its selected authentication pattern; do not provision an unused JWT or IAM Gateway in advance.
+**Proposed starting direction (not yet locked): share by default only within a compatible security and operational boundary.** Begin with a small number of tool-facing Gateways per environment. Where both inbound authentication patterns are required, use separate IAM and JWT Gateways rather than attempting to combine them on one resource. A separate Gateway is justified when tool sensitivity, target credentials, trust boundaries, protocol, networking, operational ownership, capacity or availability requirements differ materially. The initial golden path needs only the Gateway required by its selected authentication pattern; do not provision an unused JWT or IAM Gateway in advance. For the proposed IAM-first golden path, begin with one shared IAM Gateway per environment and compatible boundary. Add a JWT Gateway when required. One or two Gateways is an illustrative starting topology, not a maximum count across the enterprise; see [ADR-19](#adr-19--share-gateways-within-compatible-boundaries-proposed).
 
 For shared Gateways, configure least-privilege execution roles, target-specific credentials and caller-specific tool restrictions using supported controls such as Policy in AgentCore. Verify both allowed and denied tool calls and prevent direct target invocation from bypassing the intended controls. Restrict what tools are discoverable where appropriate. Monitor the number of targets and requests against service quotas; a shared Gateway can be a common dependency during throttling or configuration incidents. Do not assume fewer Gateways necessarily mean lower total costs: compare actual requests, policy evaluations, integration duplication, networking and operations. Chapter 8 will establish the Gateway selection criteria, Chapter 11 the authorisation design, and Chapters 17 and 19 the resilience and cost trade-offs. [AWS AgentCore quotas](https://docs.aws.amazon.com/bedrock-agentcore/latest/devguide/bedrock-agentcore-limits.html).
 
@@ -816,7 +816,7 @@ These are illustrative enterprise use cases, not claims about deployed systems a
 
 *Reserved for chapter development.*
 
-**Planned coverage:** Detailed ADR-01 through ADR-14 and evaluation of proposed ADR-15 through ADR-18.
+**Planned coverage:** Detailed ADR-01 through ADR-14 and evaluation of proposed ADR-15 through ADR-19.
 
 ### Architecture decision summary (baseline index)
 
@@ -842,10 +842,25 @@ The following principles summarise the proposed design baseline for this referen
 | ADR-16 (proposed) | Select one approved native inbound authentication mode per deployed Runtime configuration and one authoriser per Gateway; compatible authorised consumers may share either resource. Gateway outbound credentials are configured per target. Validate distinct Runtime versions/endpoints or other approved patterns if both modes are required for a logical agent. |
 | ADR-17 (proposed) | Mandatory model, tool and data controls require enforced configuration and positive and negative tests. |
 | ADR-18 (proposed) | Evaluate AWS managed harness for configuration-based agents; offer platform standard code and custom agent alternatives when required. Provide each independently owned agent with a team-owned GitHub repository or approved repository binding and a controlled migration path. |
+| ADR-19 (proposed) | Share tool-facing AgentCore Gateways within compatible authentication, security, networking and operational boundaries. Start with the minimum necessary Gateways; justify additional instances by requirements rather than team or agent count. |
 
 Physical account placement, authentication compatibility, Gateway topology, network configurations and operational targets remain subject to detailed design and validation.
 
-The full decision records and validation evidence remain to be developed.
+### ADR-19 — Share Gateways within compatible boundaries (proposed)
+
+**Status:** Proposed architecture direction; production topology and compatibility remain subject to validation.
+
+**Context:** Many DevOps teams need to connect independently deployed agents to the same enterprise tools. A Gateway per agent or team unnecessarily duplicates target configurations, policies and operational responsibilities. Conversely, a single Gateway for the entire enterprise can concentrate quota, credential, policy-change and availability risks. A Gateway has one configured inbound authoriser; outbound authentication is selected per compatible target.
+
+**Decision:** Prefer shared, platform-managed tool-facing Gateways within compatible trust, authentication, environment and operational boundaries. For an IAM-first golden path, initially deploy one IAM Gateway per applicable environment and boundary. Add a JWT Gateway only when an approved use case requires it. Do not set a hard maximum of two. Do not create a new Gateway merely because an agent, tool or team is onboarded. Create additional Gateways when inbound authentication, sensitive target access, credentials, account/network isolation, ownership, capacity or recovery requirements justify separation. Permit direct integrations only where approved equivalent controls are enforced.
+
+**Alternatives:** One Gateway per agent or team (rejected as a default due to duplication); one Gateway across all workloads (rejected as a universal default due to differing authentication and security boundaries); shared Gateways by compatible boundary (preferred).
+
+**Consequences:** Central integration maintenance and reuse improve, but shared Gateways require carefully scoped roles, target credentials and per-caller tool authorisation. Changes and throttling can affect multiple teams. Evaluate actual quotas, network reachability, costs and recovery requirements. Gateway sharing does not automatically grant access to all tools.
+
+**Validation:** Demonstrate multiple authorised agents sharing a Gateway, denied access to unapproved tools, appropriate target authentication, separation of environment and restricted domains, capacity monitoring and prevention of direct bypass when mandated. Validate the IAM and JWT configurations before production approval. Chapters 5, 8, 11, 17 and 19 develop the detailed placement, security, resilience and cost criteria.
+
+Other full decision records and validation evidence remain to be developed.
 
 # Appendices
 
@@ -916,3 +931,4 @@ Record current AWS documentation, configuration evidence and dated positive and 
 | 0.9.3 | Expanded the executive summary and README with a complete platform lifecycle and ownership overview; clarified default managed-agent pattern, team repository handover and native harness export to editable Strands Python, including migration limitations. |
 | 0.9.4 | Clarified that agents are independently provisioned callable services, application deployment is optional, and authorised scripts, jobs, agents and external workloads can consume them through a documented invocation contract. |
 | 0.9.5 | Clarified authentication configuration limits, many-caller reuse, independent inbound/outbound settings, Runtime version alternatives and portal compatibility checks; consolidated recent README security and orchestration improvements. |
+| 0.9.6 | Recorded Gateway sharing as proposed ADR-19 and added the initial sharing strategy, selection criteria and decision-register navigation to the README. |
