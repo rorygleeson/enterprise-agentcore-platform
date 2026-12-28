@@ -2,7 +2,7 @@
 
 An enterprise reference architecture for building and governing AI agents on AWS using Amazon Bedrock AgentCore. A central platform team provides shared infrastructure, security and automation while independent DevOps teams develop and operate their own applications and agents.
 
-**Current baseline:** v0.9.10 · Architecture under development
+**Current baseline:** v0.9.11 · Architecture under development
 
 This README is the main reading material for the platform. It explains the overall architecture, how teams use it, security boundaries and the reasons behind the key design decisions. The detailed Solution Architecture Document (SAD) is a supporting reference, not a prerequisite.
 
@@ -215,7 +215,7 @@ We maintain only two main architecture documents:
 | README (this page) | Main reading material: understand the complete platform at a high level and its key decisions. |
 | [Solution Architecture Document](architecture/SAD.md) | Detailed reference: implementation architecture, full ADRs, diagrams, technical constraints, design options and validation requirements. |
 
-The SAD has eight chapters. The overview in Chapter 1 and 20 architecture decisions in Chapter 8 are developed; detailed requirements and Chapters 2–7 are mainly placeholders. No detailed implementation has been completed. The implementation folders contain brief placeholders, not additional design documents or deployed infrastructure. As implementation begins, add technical documentation alongside code only where necessary; avoid duplicating the README and SAD.
+The SAD has eight chapters. The overview in Chapter 1 and 20 architecture decisions in Chapter 8 are developed; detailed requirements and Chapters 2–7 are mainly placeholders. No detailed implementation has been completed. The repository contains this README, the SAD and its diagrams. Implementation folders will be introduced only when code, schemas, policies or workflows are developed. Avoid duplicating the README and SAD.
 
 This is an independent reference design, not a description of any particular organisation's internal systems.
 
