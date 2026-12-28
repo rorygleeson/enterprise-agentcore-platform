@@ -10,8 +10,8 @@ Public enterprise reference design. It explains how a central platform team supp
 
 | Document control | Value |
 |---|---|
-| Version | 0.9.10 |
-| Date | 27 December 2026 |
+| Version | 0.9.11 |
+| Date | 28 December 2026 |
 | Status | Architecture under development — high-level overview and ADRs developed; most detailed design sections are placeholders |
 | Structure | Eight chapters and six appendices; README is primary reading material |
 | Architecture owner | Enterprise Architecture (proposed) |
@@ -679,7 +679,7 @@ These are illustrative enterprise use cases, not claims about deployed systems a
 
 *Reserved for chapter development.*
 
-**Planned coverage:** Registry delegated administration, environment separation, Region and cross-account discovery; account placement and divestment.
+**Planned coverage:** Registry delegated administration, environment separation, Region and cross-account discovery; account placement and divestment; IaC tool selection and reusable modules.
 
 ### 3.2 AgentCore Component Architecture
 
@@ -743,7 +743,7 @@ AWS documents separate PrivateLink endpoint services for AgentCore data plane (`
 
 *Reserved for chapter development.*
 
-**Planned coverage:** Registry metadata, stable identifiers and manifest-derived dependency references. Define configuration-based agent settings, prompt and skill references, execution limits and authoritative central versus team configuration; model approved consumer identities independently of application hosting or existence.
+**Planned coverage:** Registry metadata, stable identifiers and manifest-derived dependency references. Define configuration-based agent settings, prompt and skill references, execution limits and authoritative central versus team configuration; model approved consumer identities independently of application hosting or existence. Develop versioned schemas and reference manifests without live credentials or production secrets.
 
 ### 5.3 CI/CD and Automated Provisioning
 
@@ -757,7 +757,7 @@ AWS documents separate PrivateLink endpoint services for AgentCore data plane (`
 
 *Reserved for chapter development.*
 
-**Planned coverage:** Correlate observed requests with registered applications and agents; distinguish observed usage from approved access.
+**Planned coverage:** Correlate observed requests with registered applications and agents; distinguish observed usage from approved access; define telemetry, distributed tracing, audit, service monitoring, dashboards and instrumentation examples.
 
 ### 6.2 Resilience and Disaster Recovery
 
@@ -1284,3 +1284,4 @@ Record current AWS documentation, configuration evidence and dated positive and 
 | 0.9.8 | Established the README as primary reading material with a grouped decision/rationale summary; retained the SAD as the single detailed architecture reference, including all full ADRs. |
 | 0.9.9 | Consolidated 22 planned chapters into eight without losing existing architecture content; updated cross-references, diagram numbering, the Registry catalogue direction and the network/PrivateLink design placeholder. |
 | 0.9.10 | Explained all 19 ADRs using connected enterprise examples and explicit interpretation of each decision; clarified overlapping decisions, AWS constraints and ownership. Expanded the README decision guide and linked each ADR. Added proposed ADR-20 for mandatory end-user attribution and chargeback context, including IAM-only flows. Existing decision status and planned topology unchanged. |
+| 0.9.11 | Repository housekeeping: removed eight implementation-only placeholder directories; retained their planned scope in the SAD. No change to architecture decisions or diagrams. |
