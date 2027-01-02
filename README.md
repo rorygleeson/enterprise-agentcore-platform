@@ -6,6 +6,32 @@ An enterprise reference architecture for building and governing AI agents on AWS
 
 This README is the main reading material for the platform. It explains the overall architecture, how teams use it, security boundaries and the reasons behind the key design decisions. The detailed Solution Architecture Document (SAD) is a supporting reference, not a prerequisite.
 
+## AgentCore components at a glance
+
+AgentCore is a collection of services, not a single agent or a mandatory stack. The platform selects the capabilities needed by each workload.
+
+| Component | Responsibility |
+|---|---|
+| Runtime | Hosts and isolates agent software. |
+| Harness | Provides a managed agent orchestration loop instead of requiring custom orchestration code. |
+| Registry | Discovers and publishes approved capabilities; does not grant execution access. |
+| Gateway | Connects agents to tools through a governed MCP interface. |
+| Policy | Evaluates tool permissions at a configured Gateway. |
+| Identity | Supports workload identity and access to downstream credentials. |
+| Memory | Stores agent context across interactions where required. |
+| Observability and Evaluations | Trace execution and assess agent quality. |
+| Browser and Code Interpreter | Optional managed execution tools. |
+
+Amazon Bedrock supplies foundation models; it is distinct from the agent orchestration loop. See the [AWS service overview](https://docs.aws.amazon.com/bedrock-agentcore/latest/devguide/what-is-bedrock-agentcore.html).
+
+## Two separate architectural flows
+
+**Provisioning (control plane):** Developer portal → YAML manifest → GitHub approval → platform CI/CD → AWS resource configuration.
+
+**Execution (data plane):** Authorised consumer → agent → model and approved tools → response. The portal and provisioning pipeline are not in the live invocation path.
+
+For example, Network Operations can discover or request a Network Diagnostic Agent, obtain approval for its network-status tool, deploy it through the platform pipeline, and later invoke it from an existing application. A separate access request can enable Service Desk to reuse that same agent without redeploying it.
+
 ## Platform in a nutshell
 
 The aim is to support many independent DevOps teams across a large enterprise with one centrally governed way to discover, request, deploy, secure and operate AI agents. The platform provides the infrastructure, security and automation required to deploy and operate AI agents. DevOps teams can invoke these agents directly or integrate them into their own applications, regardless of where those applications are hosted, provided they have approved access and network connectivity. A separate application, frontend, backend or application repository is optional. Consumers may be existing applications, scripts, scheduled jobs, other agents or external workloads. Teams retain their own software and identities; the platform governs access to the agent, regardless of the consumer's hosting technology.
@@ -47,11 +73,13 @@ The **agent**, not the model, coordinates model and tool calls. Bedrock and Agen
 
 ## Central catalogue and private networking
 
-Use **AWS Agent Registry** as the proposed common discovery and publication point for approved agents, MCP servers, tools and skills. Teams discover capabilities through the portal or supported Registry interfaces, while the platform curates published records and tracks owners and approved access. Registry is not the tool execution path and discovering a capability does not grant invocation permissions. GitHub remains the approved access/configuration record; Gateways and downstream services enforce tool permissions.
+Use **AWS Agent Registry** as the proposed common discovery and publication point for approved agents, MCP servers, tools and skills. Teams discover capabilities through the portal or supported Registry interfaces, while the platform curates published records and tracks owners and approved access. Registry is not the tool execution path and discovering a capability does not grant invocation permissions. GitHub remains the approved access/configuration record; Gateways and downstream services enforce tool permissions. Publication approval and invocation approval are separate. The platform must reconcile approved records with deployed targets and policies and prevent unauthorised direct tool access.
 
 **Network design is still planned.** Evaluate AWS PrivateLink for private Runtime invocation, Gateway and control-plane access. Separately assess Runtime outbound VPC access to private enterprise APIs, cross-account and on-premises connectivity, private DNS, network security, endpoint policies and cost. A private ingress path does not automatically provide private outbound access. Physical placement and endpoint topology are not yet selected.
 
 ## Gateway sharing strategy
+
+The default pattern below concerns agent-to-tool connectivity. AWS also supports [fronting a Runtime with a Gateway](https://docs.aws.amazon.com/bedrock-agentcore/latest/devguide/runtime-oauth.html), which is a separate inbound governance pattern to evaluate where required. If selected, direct invocation bypass must be prevented. It is not a new mandatory component in the baseline.
 
 **Share Gateways by default; do not deploy one per agent or team.** An AgentCore Gateway provides a common secured MCP interface to existing MCP servers, Lambda functions and APIs. It can serve many compatible authorised agents, while Cedar policies restrict individual tool calls.
 
