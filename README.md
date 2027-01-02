@@ -79,7 +79,7 @@ Use **AWS Agent Registry** as the proposed common discovery and publication poin
 
 ## Gateway sharing strategy
 
-The default pattern below concerns agent-to-tool connectivity. AWS also supports [fronting a Runtime with a Gateway](https://docs.aws.amazon.com/bedrock-agentcore/latest/devguide/runtime-oauth.html), which is a separate inbound governance pattern to evaluate where required. If selected, direct invocation bypass must be prevented. It is not a new mandatory component in the baseline.
+The default pattern below concerns agent-to-tool connectivity. Consumers invoke approved Runtime endpoints directly by default. A Gateway-mediated invocation pattern is an exception to evaluate for a common enterprise endpoint, central invocation policy, MCP-compatible specialist agents or endpoint abstraction. It adds latency, cost, identity propagation complexity and a shared failure boundary. Validate protocol compatibility and prevent direct invocation bypass before approval. See [ADR-21](architecture/SAD.md#adr-21--direct-agent-invocation-by-default-proposed).
 
 **Share Gateways by default; do not deploy one per agent or team.** An AgentCore Gateway provides a common secured MCP interface to existing MCP servers, Lambda functions and APIs. It can serve many compatible authorised agents, while Cedar policies restrict individual tool calls.
 
@@ -204,7 +204,7 @@ The same agent can be invoked by an approved automation job without the employee
 
 ## Architecture decisions
 
-An Architecture Decision Record (ADR) explains what we decided, why we chose that approach and its trade-offs. The following summary explains each of the 20 decisions in practical terms. Select its number to read the expanded rationale, example, alternatives, consequences and validation in the SAD. Decisions are working design directions, not production approvals.
+An Architecture Decision Record (ADR) explains what we decided, why we chose that approach and its trade-offs. The following summary explains each of the 21 decisions in practical terms. Select its number to read the expanded rationale, example, alternatives, consequences and validation in the SAD. Decisions are working design directions, not production approvals.
 
 | ADR | Decision | What this means in practice |
 |---|---|---|
@@ -227,8 +227,8 @@ An Architecture Decision Record (ADR) explains what we decided, why we chose tha
 | [17](architecture/SAD.md#adr-17--enforced-model-tool-and-data-controls-proposed) | Layered security | Guardrails address content risks, IAM controls AWS access, Cedar restricts Gateway tool calls, and downstream systems enforce business permissions. |
 | [18](architecture/SAD.md#adr-18--configuration-first-agents-with-team-owned-repositories-proposed) | Configuration-first agents with a team repository | Start with approved managed harness settings where suitable. Keep a team repo from day one and assess export to Strands if custom code is needed. |
 | [19](architecture/SAD.md#adr-19--share-gateways-within-compatible-boundaries-proposed) | Shared Gateways by default | Separate agent Runtimes can share a secured Gateway. Add Gateways for demonstrated authentication, trust, network or capacity needs, not simply a new team. |
-
 | [20](architecture/SAD.md#adr-20--mandatory-end-user-attribution-and-chargeback-context-proposed) | Mandatory end-user tracking and chargeback | Every human-initiated request carries the original user ID and approved cost centre, even with IAM-only service calls. A plain user ID is attribution, not authorisation. |
+| [21](architecture/SAD.md#adr-21--direct-agent-invocation-by-default-proposed) | Direct agent invocation by default | Consumers invoke approved Runtime endpoints directly; a shared invocation Gateway requires a justified exception. |
 
 **How the decisions fit together:** ADRs 02–03 explain how platform changes are requested and approved; 04–05 cover independent configuration and reuse; 06–08 separate Runtime deployment and release ownership; 09–10 distinguish caller-side IAM from receiving-side access; 11 and 15 distinguish delivery workflows from privileged deployment. The detailed examples in Chapter 8 explain these differences.
 
@@ -243,7 +243,7 @@ We maintain only two main architecture documents:
 | README (this page) | Main reading material: understand the complete platform at a high level and its key decisions. |
 | [Solution Architecture Document](architecture/SAD.md) | Detailed reference: implementation architecture, full ADRs, diagrams, technical constraints, design options and validation requirements. |
 
-The SAD has eight chapters. The overview in Chapter 1 and 20 architecture decisions in Chapter 8 are developed; detailed requirements and Chapters 2–7 are mainly placeholders. No detailed implementation has been completed. The repository contains this README, the SAD and its diagrams. Implementation folders will be introduced only when code, schemas, policies or workflows are developed. Avoid duplicating the README and SAD.
+The SAD has eight chapters. The overview in Chapter 1 and 21 architecture decisions in Chapter 8 are developed; detailed requirements and Chapters 2–7 are mainly placeholders. No detailed implementation has been completed. The repository contains this README, the SAD and its diagrams. Implementation folders will be introduced only when code, schemas, policies or workflows are developed. Avoid duplicating the README and SAD.
 
 This is an independent reference design, not a description of any particular organisation's internal systems.
 
