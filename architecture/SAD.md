@@ -793,9 +793,9 @@ AWS documents separate PrivateLink endpoint services for AgentCore data plane (`
 
 ## 8. Architecture Decision Records
 
-This chapter records the 20 architecture decisions developed so far. An ADR explains the problem, the selected direction, why alternatives were not chosen, the consequences and what must be verified. ADR-01 to ADR-14 are working design baselines; ADR-15 to ADR-20 remain explicitly proposed and require further validation. Neither status implies enterprise or production approval. Update decisions when the detailed chapters or implementation evidence change the rationale.
+This chapter records the 21 architecture decisions developed so far. An ADR explains the problem, the selected direction, why alternatives were not chosen, the consequences and what must be verified. ADR-01 to ADR-14 are working design baselines; ADR-15 to ADR-21 remain explicitly proposed and require further validation. Neither status implies enterprise or production approval. Update decisions when the detailed chapters or implementation evidence change the rationale.
 
-Read each ADR as: **problem → practical example → scope and interpretation → decision → rationale → consequences → validation.** Examples use the same fictional Network Operations, Service Desk and Finance teams. They illustrate the design rather than prescribe actual account layouts, policies or naming. The first 19 decisions and their approval status are unchanged; ADR-20 adds a proposed mandatory attribution requirement.
+Read each ADR as: **problem → practical example → scope and interpretation → decision → rationale → consequences → validation.** Examples use the same fictional Network Operations, Service Desk and Finance teams. They illustrate the design rather than prescribe actual account layouts, policies or naming. ADR-20 adds mandatory attribution and ADR-21 proposes direct agent invocation by default.
 
 ### Architecture decision summary (baseline index)
 
@@ -824,6 +824,7 @@ The following index summarises the current design baseline. Select a decision to
 | [ADR-19 (proposed)](#adr-19--share-gateways-within-compatible-boundaries-proposed) | Share tool-facing AgentCore Gateways within compatible authentication, security, networking and operational boundaries. Start with the minimum necessary Gateways; justify additional instances by requirements rather than team or agent count. |
 
 | [ADR-20 (proposed)](#adr-20--mandatory-end-user-attribution-and-chargeback-context-proposed) | Require human-initiated requests to retain originating user identity and approved cost attribution even with IAM-only service calls; use stronger verified identity where individual authorisation is required. |
+| [ADR-21 (proposed)](#adr-21--direct-agent-invocation-by-default-proposed) | Direct Runtime invocation by default; Gateway-mediated invocation requires a justified exception. |
 
 Physical account placement, authentication compatibility, Gateway topology, network configurations and operational targets remain subject to detailed design and validation.
 
@@ -1210,6 +1211,28 @@ An illustrative contract, not a final schema:
 
 These records document the reasoning behind the design baseline. Detailed implementation choices, approval records and test evidence remain to be completed in the relevant chapters. Account topology, exact Gateway count, Region selection and production security configuration are not yet locked decisions.
 
+### ADR-21 — Direct agent invocation by default (proposed)
+
+**Context and problem.** An enterprise with many independently deployed agents must choose whether consumers invoke each agent directly or through a shared invocation intermediary. This is distinct from the downstream agent-to-tool Gateway sharing decision in ADR-19.
+
+**Example.** Network Operations and Service Desk discover the Diagnostic Agent through Registry and request access through the portal. Platform CI/CD configures approved Runtime access. Each consumer invokes the published endpoint with its approved identity. Alternatively, an orchestrator could discover a specialist agent exposed as an MCP-compatible capability through a Gateway integration, subject to protocol and target compatibility.
+
+**Decision.** Prefer direct invocation of approved Runtime or harness endpoints using their configured IAM or JWT authentication. Use Gateway primarily for downstream tool connectivity. Permit Gateway-mediated agent invocation as a reviewed exception, not a mandatory hop. Evaluate direct A2A communication where appropriate.
+
+**Rationale.** Runtime already provides native authentication and access controls; Registry provides discovery; central CI/CD governs configuration. Direct invocation avoids an unnecessary network hop, cost, latency, shared failure domain and additional identity propagation complexity. It preserves independent agent deployment and scaling.
+
+| Alternative | Assessment |
+|---|---|
+| Direct Runtime invocation | Default; consumers discover endpoints and use approved identities. |
+| Shared Gateway-mediated invocation | Exception; may centralise compatible invocation policies, discovery and endpoint abstraction, but adds operational dependencies. |
+| Direct A2A | Evaluate for agent-to-agent interoperability; validate protocol, identity and endpoint support. |
+
+**Exception criteria.** Consider an intermediary when a single enterprise invocation endpoint is required, central invocation policies cannot adequately be implemented at Runtime boundaries, specialist agents must be exposed as MCP-compatible tools, or endpoint abstraction has a demonstrated benefit. Document the requirement, alternatives and cost before approval.
+
+**Consequences.** Consumers need endpoint discovery and compatible authentication. Platform owns receiving-side access controls, while consumer teams own caller identities. Registry publication never grants invocation access. Gateway-mediated invocation does not automatically propagate end-user identity or replace downstream authorisation.
+
+**Validation.** Verify native or adapter-based Gateway-to-Runtime target compatibility, MCP/A2A contracts, IAM/JWT modes, Cedar principal and policy enforcement, end-user attribution and delegated identity, streaming and asynchronous semantics, latency, quotas, failure recovery, cost and prevention of direct invocation bypass. Record positive and negative access tests. Do not approve a template until these checks pass. See ADR-10, ADR-14, ADR-16, ADR-19 and ADR-20.
+
 # Appendices
 
 ## Appendix A. Terminology and abbreviations
@@ -1285,3 +1308,5 @@ Record current AWS documentation, configuration evidence and dated positive and 
 | 0.9.9 | Consolidated 22 planned chapters into eight without losing existing architecture content; updated cross-references, diagram numbering, the Registry catalogue direction and the network/PrivateLink design placeholder. |
 | 0.9.10 | Explained all 19 ADRs using connected enterprise examples and explicit interpretation of each decision; clarified overlapping decisions, AWS constraints and ownership. Expanded the README decision guide and linked each ADR. Added proposed ADR-20 for mandatory end-user attribution and chargeback context, including IAM-only flows. Existing decision status and planned topology unchanged. |
 | 0.9.11 | Repository housekeeping: removed eight implementation-only placeholder directories; retained their planned scope in the SAD. No change to architecture decisions or diagrams. |
+
+**Working revision:** proposed ADR-21 added ahead of the v0.9.12 consolidation review.
